@@ -32,6 +32,7 @@ export function ConfirmDialog({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      title={title}
       size="sm"
       footer={
         <>
@@ -51,22 +52,20 @@ export function ConfirmDialog({
     >
       <div className="flex items-start gap-3.5">
         <div
-          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
             variant === 'danger'
-              ? 'bg-[#FDECEC] text-[#B91C1C]'
-              : 'bg-[#FFF1F0] text-[#E32B2B]'
+              ? 'bg-danger-tint text-danger'
+              : 'bg-brand-red-tint text-brand-red-500'
           }`}
+          aria-hidden
         >
           {variant === 'danger' ? (
-            <AlertTriangle className="w-5 h-5" />
+            <AlertTriangle className="h-5 w-5" />
           ) : (
-            <HelpCircle className="w-5 h-5" />
+            <HelpCircle className="h-5 w-5" />
           )}
         </div>
-        <div>
-          <h3 className="text-base font-bold text-[#0F172A]">{title}</h3>
-          <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">{message}</p>
-        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">{message}</p>
       </div>
     </Modal>
   );

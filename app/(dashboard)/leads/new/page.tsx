@@ -87,17 +87,17 @@ export default function NewLeadPage() {
       </div>
 
       <div className="mb-2">
-        <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] font-heading">
+        <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
           Record New Prospect
         </h1>
-        <p className="text-sm text-[#64748B] mt-1">
+        <p className="text-sm text-muted mt-1">
           Capture prospective client requirements and sales contact details.
         </p>
       </div>
 
       {/* Error Alert */}
       {error && (
-        <div className="p-4 bg-[#FDECEC] border border-rose-200 rounded-[16px] flex items-center gap-2.5 text-xs text-[#B91C1C]">
+        <div className="p-4 bg-danger-tint border border-rose-200 rounded-[16px] flex items-center gap-2.5 text-xs text-danger">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -183,7 +183,7 @@ export default function NewLeadPage() {
             />
           </FormField>
 
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-[#E6E8EE]">
+          <div className="flex items-center justify-end gap-2 pt-4 border-t border-border">
             <Link href="/leads">
               <Button variant="ghost" size="sm">
                 Cancel

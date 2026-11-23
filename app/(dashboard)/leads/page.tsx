@@ -161,12 +161,12 @@ export default function LeadsListPage() {
           <div>
             <Link
               href={`/leads/${row.id}`}
-              className="font-bold text-[#0F172A] hover:text-[#E32B2B] transition-colors"
+              className="font-bold text-text hover:text-brand-red-500 transition-colors"
             >
               {row.name}
             </Link>
-            <div className="text-xs text-[#64748B] flex items-center gap-1.5 mt-0.5">
-              <Building2 className="w-3.5 h-3.5 text-[#94A3B8]" />
+            <div className="text-xs text-muted flex items-center gap-1.5 mt-0.5">
+              <Building2 className="w-3.5 h-3.5 text-subtle" />
               <span>{row.company || 'Direct Client'}</span>
             </div>
           </div>
@@ -178,14 +178,14 @@ export default function LeadsListPage() {
       header: 'Email & Phone',
       render: (row: Lead) => (
         <div>
-          <div className="flex items-center gap-1.5 text-xs text-[#0F172A]">
-            <Mail className="w-3.5 h-3.5 text-[#94A3B8]" />
+          <div className="flex items-center gap-1.5 text-xs text-text">
+            <Mail className="w-3.5 h-3.5 text-subtle" />
             <span>{row.email || '—'}</span>
             {row.email && <CopyButton value={row.email} label="email" />}
           </div>
           {row.phone && (
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#64748B] mt-0.5">
-              <Phone className="w-3 h-3 text-[#94A3B8]" />
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted mt-0.5">
+              <Phone className="w-3 h-3 text-subtle" />
               <span>{row.phone}</span>
               <CopyButton value={row.phone} label="phone" />
             </div>
@@ -197,7 +197,7 @@ export default function LeadsListPage() {
       key: 'source',
       header: 'Source',
       render: (row: Lead) => (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F6F7F9] text-[#64748B] border border-[#E6E8EE] uppercase">
+        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-bg text-muted border border-border uppercase">
           {row.source || 'Inbound'}
         </span>
       ),
@@ -234,7 +234,7 @@ export default function LeadsListPage() {
               e.stopPropagation();
               setLeadToDelete(row);
             }}
-            className="p-1.5 text-[#94A3B8] hover:text-[#B91C1C] hover:bg-rose-50 rounded-[8px] transition-colors"
+            className="p-1.5 text-subtle hover:text-danger hover:bg-rose-50 rounded-[8px] transition-colors"
             title="Delete lead"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -250,14 +250,14 @@ export default function LeadsListPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] font-heading">
+            <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
               CRM Lead Pipeline
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
               {leads.length} Prospects
             </span>
           </div>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-muted mt-1">
             Inbound inquiries, qualification status, discovery calls, and client conversion funnel.
           </p>
         </div>
@@ -291,30 +291,30 @@ export default function LeadsListPage() {
 
       {/* Funnel Metric Strip (Nexora Style) */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="p-3.5 bg-white border border-[#E6E8EE] rounded-2xl shadow-2xs">
-          <div className="text-[11px] font-semibold text-[#64748B] uppercase">New</div>
-          <div className="text-xl font-bold text-[#0F172A] font-mono mt-1">{tabCounts.new}</div>
+        <div className="p-3.5 bg-surface border border-border rounded-2xl shadow-2xs">
+          <div className="text-[11px] font-semibold text-muted uppercase">New</div>
+          <div className="text-xl font-bold text-text font-mono mt-1">{tabCounts.new}</div>
         </div>
-        <div className="p-3.5 bg-white border border-[#E6E8EE] rounded-2xl shadow-2xs">
-          <div className="text-[11px] font-semibold text-[#64748B] uppercase">Contacted</div>
+        <div className="p-3.5 bg-surface border border-border rounded-2xl shadow-2xs">
+          <div className="text-[11px] font-semibold text-muted uppercase">Contacted</div>
           <div className="text-xl font-bold text-amber-700 font-mono mt-1">{tabCounts.contacted}</div>
         </div>
-        <div className="p-3.5 bg-white border border-[#E6E8EE] rounded-2xl shadow-2xs">
-          <div className="text-[11px] font-semibold text-[#64748B] uppercase">Proposal</div>
+        <div className="p-3.5 bg-surface border border-border rounded-2xl shadow-2xs">
+          <div className="text-[11px] font-semibold text-muted uppercase">Proposal</div>
           <div className="text-xl font-bold text-purple-700 font-mono mt-1">{tabCounts.proposal}</div>
         </div>
-        <div className="p-3.5 bg-white border border-[#E6E8EE] rounded-2xl shadow-2xs">
+        <div className="p-3.5 bg-surface border border-border rounded-2xl shadow-2xs">
           <div className="text-[11px] font-semibold text-emerald-700 uppercase">Won</div>
           <div className="text-xl font-bold text-emerald-700 font-mono mt-1">{tabCounts.won}</div>
         </div>
-        <div className="p-3.5 bg-white border border-[#E6E8EE] rounded-2xl shadow-2xs">
-          <div className="text-[11px] font-semibold text-[#64748B] uppercase">Lost</div>
-          <div className="text-xl font-bold text-[#94A3B8] font-mono mt-1">{tabCounts.lost}</div>
+        <div className="p-3.5 bg-surface border border-border rounded-2xl shadow-2xs">
+          <div className="text-[11px] font-semibold text-muted uppercase">Lost</div>
+          <div className="text-xl font-bold text-subtle font-mono mt-1">{tabCounts.lost}</div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-[#E6E8EE] pb-2">
+      <div className="border-b border-border pb-2">
         <Tabs
           tabs={[
             { id: 'all', label: 'All Leads', count: tabCounts.all },
@@ -339,14 +339,14 @@ export default function LeadsListPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="text-xs text-[#64748B]">
-          Showing <strong className="text-[#0F172A]">{filteredLeads.length}</strong> of {leads.length} leads
+        <div className="text-xs text-muted">
+          Showing <strong className="text-text">{filteredLeads.length}</strong> of {leads.length} leads
         </div>
       </div>
 
       {/* Error state */}
       {error && (
-        <div className="p-4 bg-[#FDECEC] border border-rose-200 rounded-[16px] flex items-center justify-between text-xs text-[#B91C1C]">
+        <div className="p-4 bg-danger-tint border border-rose-200 rounded-[16px] flex items-center justify-between text-xs text-danger">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
@@ -396,7 +396,7 @@ export default function LeadsListPage() {
           }
         >
           {modalError && (
-            <div className="mb-4 p-3 bg-[#FDECEC] border border-rose-200 rounded-[10px] text-xs text-[#B91C1C]">
+            <div className="mb-4 p-3 bg-danger-tint border border-rose-200 rounded-[10px] text-xs text-danger">
               {modalError}
             </div>
           )}

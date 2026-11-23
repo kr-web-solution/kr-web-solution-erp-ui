@@ -24,27 +24,29 @@ export function Switch({
   return (
     <label
       htmlFor={id}
-      className={`inline-flex items-start gap-3 cursor-pointer select-none ${
+      className={`inline-flex cursor-pointer items-start gap-3 select-none ${
         disabled ? 'cursor-not-allowed opacity-50' : ''
       } ${className}`}
     >
-      <div className="relative inline-flex items-center shrink-0 mt-0.5">
+      <div className="relative mt-0.5 inline-flex shrink-0 items-center">
         <input
           id={id}
           type="checkbox"
+          role="switch"
           checked={checked}
           disabled={disabled}
+          aria-checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="sr-only peer"
+          className="peer sr-only"
         />
-        <div className="w-11 h-6 bg-[#E6E8EE] peer-focus-visible:ring-2 peer-focus-visible:ring-[#E32B2B] peer-focus-visible:ring-offset-2 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#16A34A] transition-colors" />
+        <div className="peer h-6 w-11 rounded-full bg-border transition-colors after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-border after:bg-surface after:transition-all after:content-[''] peer-checked:bg-success peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-red-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface" />
       </div>
 
       {(label || description) && (
         <div className="flex flex-col">
-          {label && <span className="text-sm font-semibold text-[#0F172A]">{label}</span>}
+          {label && <span className="text-sm font-semibold text-text">{label}</span>}
           {description && (
-            <span className="text-xs text-[#64748B] leading-normal">{description}</span>
+            <span className="text-xs leading-normal text-muted">{description}</span>
           )}
         </div>
       )}

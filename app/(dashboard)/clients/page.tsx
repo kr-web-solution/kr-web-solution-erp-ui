@@ -146,12 +146,12 @@ export default function ClientsPage() {
           <div>
             <Link
               href={`/clients/${row.id}`}
-              className="font-bold text-[#0F172A] hover:text-[#E32B2B] transition-colors"
+              className="font-bold text-text hover:text-brand-red-500 transition-colors"
             >
               {row.name}
             </Link>
             {row.gstin && (
-              <div className="text-[10px] font-mono text-[#64748B] mt-0.5">
+              <div className="text-[10px] font-mono text-muted mt-0.5">
                 GST: {row.gstin}
               </div>
             )}
@@ -165,11 +165,11 @@ export default function ClientsPage() {
       sortable: true,
       render: (row: Client) => (
         <div>
-          <div className="font-semibold text-[#0F172A]">
+          <div className="font-semibold text-text">
             {row.primary_contact_name || '—'}
           </div>
-          <div className="text-[11px] text-[#64748B] flex items-center gap-1.5 mt-0.5">
-            <Mail className="w-3 h-3 text-[#94A3B8]" />
+          <div className="text-[11px] text-muted flex items-center gap-1.5 mt-0.5">
+            <Mail className="w-3 h-3 text-subtle" />
             <span>{row.contact_email || row.email || '—'}</span>
             {(row.contact_email || row.email) && (
               <CopyButton value={row.contact_email || row.email || ''} label="email" />
@@ -188,7 +188,7 @@ export default function ClientsPage() {
             <CopyButton value={row.phone} label="phone" />
           </div>
         ) : (
-          <span className="text-[#94A3B8]">—</span>
+          <span className="text-subtle">—</span>
         )
       ),
     },
@@ -203,7 +203,7 @@ export default function ClientsPage() {
               return (
                 <span
                   className={`font-mono text-xs font-bold tabular-nums ${
-                    bal > 0 ? 'text-[#B91C1C]' : 'text-emerald-700'
+                    bal > 0 ? 'text-danger' : 'text-emerald-700'
                   }`}
                 >
                   ₹{(bal / 100).toLocaleString('en-IN')}
@@ -232,7 +232,7 @@ export default function ClientsPage() {
                 e.stopPropagation();
                 setClientToDelete(row);
               }}
-              className="p-1.5 text-[#94A3B8] hover:text-[#B91C1C] hover:bg-rose-50 rounded-[8px] transition-colors"
+              className="p-1.5 text-subtle hover:text-danger hover:bg-rose-50 rounded-[8px] transition-colors"
               title="Delete client"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -249,14 +249,14 @@ export default function ClientsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] font-heading">
+            <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
               Client Accounts (360°)
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
               {clients.length} Accounts
             </span>
           </div>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-muted mt-1">
             Corporate customer directory, invoicing ledgers, contact points, and billing history.
           </p>
         </div>
@@ -300,14 +300,14 @@ export default function ClientsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="text-xs text-[#64748B]">
-          Showing <strong className="text-[#0F172A]">{filteredClients.length}</strong> of {clients.length} accounts
+        <div className="text-xs text-muted">
+          Showing <strong className="text-text">{filteredClients.length}</strong> of {clients.length} accounts
         </div>
       </div>
 
       {/* Error State */}
       {error && (
-        <div className="p-4 bg-[#FDECEC] border border-rose-200 rounded-[16px] flex items-center justify-between text-xs text-[#B91C1C]">
+        <div className="p-4 bg-danger-tint border border-rose-200 rounded-[16px] flex items-center justify-between text-xs text-danger">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
@@ -361,7 +361,7 @@ export default function ClientsPage() {
           }
         >
           {modalError && (
-            <div className="mb-4 p-3 bg-[#FDECEC] border border-rose-200 rounded-[10px] text-xs text-[#B91C1C]">
+            <div className="mb-4 p-3 bg-danger-tint border border-rose-200 rounded-[10px] text-xs text-danger">
               {modalError}
             </div>
           )}

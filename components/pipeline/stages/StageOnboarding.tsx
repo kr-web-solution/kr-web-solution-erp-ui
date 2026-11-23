@@ -109,36 +109,36 @@ export function StageOnboarding({
       accent="blue"
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#E6E8EE] bg-white p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
           <div className="flex items-center gap-2">
             <FolderKanban className="w-4 h-4 text-[#1D4ED8]" aria-hidden />
-            <h3 className="text-sm font-bold text-[#0F172A]">Project</h3>
+            <h3 className="text-sm font-bold text-text">Project</h3>
           </div>
           {isFounder ? (
             <FormField label="Project name" required>
               <Input value={projectName} onChange={(e) => setProjectName(e.target.value)} />
             </FormField>
           ) : (
-            <p className="text-sm font-semibold text-[#0F172A]">{projectName}</p>
+            <p className="text-sm font-semibold text-text">{projectName}</p>
           )}
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-muted">
             {engagement.engagement_kind === 'amc_only' ? 'AMC only' : 'Full project'}
             {engagement.notes ? ` · ${engagement.notes}` : ''}
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E6E8EE] bg-white p-4 space-y-2">
+        <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-[#1D4ED8]" aria-hidden />
-              <h3 className="text-sm font-bold text-[#0F172A]">Client</h3>
+              <h3 className="text-sm font-bold text-text">Client</h3>
             </div>
-            <span className="text-[11px] font-semibold text-[#64748B]">
+            <span className="text-[11px] font-semibold text-muted">
               {engagement.client_id ? 'Linked' : 'Will be created on convert'}
             </span>
           </div>
-          <p className="text-sm font-semibold text-[#0F172A]">{engagement.company_name}</p>
-          <p className="text-xs text-[#64748B] flex flex-wrap gap-x-3 gap-y-1">
+          <p className="text-sm font-semibold text-text">{engagement.company_name}</p>
+          <p className="text-xs text-muted flex flex-wrap gap-x-3 gap-y-1">
             {engagement.contact_name && (
               <span className="inline-flex items-center gap-1">
                 <UserRound className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export function StageOnboarding({
             )}
           </p>
           {(place || engagement.gstin) && (
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-muted">
               {[place, engagement.gstin ? `GSTIN ${engagement.gstin}` : ''].filter(Boolean).join(' · ')}
             </p>
           )}
@@ -207,9 +207,9 @@ export function StageOnboarding({
               ['Maintenance', amcNow > 0 ? `₹${amcNow.toLocaleString('en-IN')}/mo` : 'None'],
               ['Goes to', 'Project · Invoices'],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg bg-[#F6F7F9] border border-[#E6E8EE] px-3 py-2">
-                <p className="text-[11px] text-[#64748B]">{label}</p>
-                <p className="text-sm font-semibold text-[#0F172A] tabular-nums">{value}</p>
+              <div key={label} className="rounded-lg bg-bg border border-border px-3 py-2">
+                <p className="text-[11px] text-muted">{label}</p>
+                <p className="text-sm font-semibold text-text tabular-nums">{value}</p>
               </div>
             ))}
           </div>
@@ -223,10 +223,10 @@ export function StageOnboarding({
               <FolderKanban className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-base font-heading font-bold text-[#0F172A]">
+              <p className="text-base font-heading font-bold text-text">
                 {hasProject ? 'Project linked' : 'Create delivery project'}
               </p>
-              <p className="text-xs text-[#64748B] mt-0.5 max-w-md">
+              <p className="text-xs text-muted mt-0.5 max-w-md">
                 {hasProject
                   ? 'Updates the project. It stays not started until you set the start date on the project.'
                   : 'Creates the client if needed, the project, and the advance invoice. The project does not start until you set its start date.'}
@@ -278,7 +278,7 @@ export function StageOnboarding({
           title="What lands on the project"
           subtitle="Open the project for invoices, team, and go-live"
         >
-          <div className="rounded-2xl border border-[#E6E8EE] bg-[#FBFBFC] p-4 space-y-2 text-sm text-[#475569]">
+          <div className="rounded-2xl border border-border bg-[#FBFBFC] p-4 space-y-2 text-sm text-[#475569]">
             <p>Project name, client, total, advance, balance, days, and monthly maintenance.</p>
             <p>
               {advanceNow > 0
@@ -292,7 +292,7 @@ export function StageOnboarding({
                 </Button>
               </Link>
             ) : (
-              <p className="text-[11px] font-medium text-[#B91C1C]">
+              <p className="text-[11px] font-medium text-danger">
                 Enter confirmed terms, then Convert to project.
               </p>
             )}

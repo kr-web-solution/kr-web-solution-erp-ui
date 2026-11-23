@@ -1195,7 +1195,7 @@ export default function DashboardPage() {
           }
         >
           {decisionError && (
-            <div className="mb-4 rounded-[10px] border border-rose-200 bg-[#FDECEC] p-3 text-xs text-[#B91C1C]">
+            <div className="mb-4 rounded-[10px] border border-rose-200 bg-danger-tint p-3 text-xs text-danger">
               {decisionError}
             </div>
           )}

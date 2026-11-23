@@ -72,7 +72,7 @@ export function StageDiscovery({
             title="Budget estimate"
             subtitle="Internal estimate before formal quote"
           >
-            <div className="rounded-2xl border border-[#E6E8EE] bg-[#FBFBFC] p-4">
+            <div className="rounded-2xl border border-border bg-[#FBFBFC] p-4">
               {isFounder ? (
                 <EngagementMoneyPanel
                   engagement={engagement}
@@ -81,7 +81,7 @@ export function StageDiscovery({
                   onSave={async (data) => onUpdate(data, 'Estimate saved')}
                 />
               ) : (
-                <p className="text-sm text-[#64748B]">Estimate is visible to founders only.</p>
+                <p className="text-sm text-muted">Estimate is visible to founders only.</p>
               )}
             </div>
           </StageSection>

@@ -64,14 +64,14 @@ function EditorPanel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-[2px] border border-[#E8EAEE] bg-white shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+    <section className="overflow-hidden rounded-[2px] border border-border bg-surface shadow-[0_1px_0_rgba(15,23,42,0.04)]">
       <header className="flex flex-wrap items-start justify-between gap-2 border-b border-[#EEF0F4] px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <h2 className="text-[13px] font-semibold tracking-wide text-[#0F172A] uppercase">
+          <h2 className="text-[13px] font-semibold tracking-wide text-text uppercase">
             {title}
           </h2>
           {subtitle ? (
-            <p className="mt-0.5 text-[11px] leading-snug text-[#64748B]">{subtitle}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-muted">{subtitle}</p>
           ) : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -597,14 +597,14 @@ export function InvoiceEditor({
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] font-heading">
+          <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
             {isEdit
               ? contentLocked
                 ? `Adjust ${storedNumber || 'Invoice'}`
                 : `Edit ${previewInvoiceNumber || storedNumber || 'Invoice'}`
               : 'Create invoice'}
           </h1>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-muted mt-1">
             {isEdit
               ? contentLocked
                 ? 'Paid invoice is locked. You can only change notes, due date, and UPI override.'
@@ -627,25 +627,25 @@ export function InvoiceEditor({
       )}
 
       {error && (
-        <div className="p-4 bg-[#FDECEC] border border-rose-200 rounded-[16px] flex items-center gap-2.5 text-xs text-[#B91C1C]">
+        <div className="p-4 bg-danger-tint border border-rose-200 rounded-[16px] flex items-center gap-2.5 text-xs text-danger">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {selectedProject && selectedProject.budget_paise != null && !isMaintenance && (
-        <div className="rounded-2xl border border-[#E6E8EE] bg-[#F6F7F9] px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="rounded-2xl border border-border bg-bg px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <p className="text-[#64748B] flex items-center gap-1">
+            <p className="text-muted flex items-center gap-1">
               <IndianRupee className="w-3.5 h-3.5" aria-hidden /> Project total
             </p>
-            <p className="font-bold tabular-nums text-[#0F172A] mt-0.5">
+            <p className="font-bold tabular-nums text-text mt-0.5">
               {formatRupees(selectedProject.budget_paise || 0)}
             </p>
           </div>
           <div>
-            <p className="text-[#64748B]">Already invoiced</p>
-            <p className="font-bold tabular-nums text-[#0F172A] mt-0.5">
+            <p className="text-muted">Already invoiced</p>
+            <p className="font-bold tabular-nums text-text mt-0.5">
               {formatRupees(
                 Math.max(
                   0,
@@ -656,16 +656,16 @@ export function InvoiceEditor({
             </p>
           </div>
           <div>
-            <p className="text-[#64748B]">Remaining before this invoice</p>
-            <p className="font-bold tabular-nums text-[#0F172A] mt-0.5">
+            <p className="text-muted">Remaining before this invoice</p>
+            <p className="font-bold tabular-nums text-text mt-0.5">
               {formatRupees(remainingPaise || 0)}
             </p>
           </div>
           <div>
-            <p className="text-[#64748B]">Remaining after this invoice</p>
+            <p className="text-muted">Remaining after this invoice</p>
             <p
               className={`font-bold tabular-nums mt-0.5 ${
-                (remainingAfterThis || 0) < 0 ? 'text-[#B91C1C]' : 'text-[#0F172A]'
+                (remainingAfterThis || 0) < 0 ? 'text-danger' : 'text-text'
               }`}
             >
               {formatRupees(remainingAfterThis || 0)}
@@ -809,10 +809,10 @@ export function InvoiceEditor({
                 </FormField>
               </div>
 
-              <div className="flex flex-col gap-3 rounded-[12px] border border-[#E6E8EE] bg-[#F8FAFC] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-[12px] border border-border bg-[#F8FAFC] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-medium text-[#0F172A]">Enable GST on this invoice</p>
-                  <p className="mt-0.5 text-xs text-[#64748B]">
+                  <p className="text-sm font-medium text-text">Enable GST on this invoice</p>
+                  <p className="mt-0.5 text-xs text-muted">
                     {gstSwitchLocked && isEdit
                       ? 'GST series locked (later number exists). Cancel this invoice (keeps number frozen), then create a new one with/without GST.'
                       : numberWillChangeOnSave
@@ -919,12 +919,12 @@ export function InvoiceEditor({
                     className="space-y-3 border border-[#EEF0F4] bg-[#FAFBFC] px-3.5 py-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#0F172A]">Item #{index + 1}</span>
+                      <span className="text-xs font-bold text-text">Item #{index + 1}</span>
                       {!contentLocked && items.length > 1 && (
                         <button
                           type="button"
                           onClick={() => handleRemoveItem(item.id)}
-                          className="text-[#94A3B8] hover:text-[#B91C1C] transition-colors p-1"
+                          className="text-subtle hover:text-danger transition-colors p-1"
                           title="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -961,9 +961,9 @@ export function InvoiceEditor({
                           placeholder="0"
                         />
                       </FormField>
-                      <div className="col-span-2 sm:col-span-1 p-2 bg-white border border-[#E6E8EE] rounded-[10px] text-right">
-                        <div className="text-[10px] text-[#64748B]">Line Total</div>
-                        <div className="text-xs font-mono font-bold text-[#0F172A] mt-0.5">
+                      <div className="col-span-2 sm:col-span-1 p-2 bg-surface border border-border rounded-[10px] text-right">
+                        <div className="text-[10px] text-muted">Line Total</div>
+                        <div className="text-xs font-mono font-bold text-text mt-0.5">
                           ₹{lineTotal.toLocaleString('en-IN')}
                         </div>
                       </div>
@@ -1176,17 +1176,17 @@ export function InvoiceEditor({
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E6E8EE] px-6 py-3.5 shadow-lg flex items-center justify-between">
+      <div className="sticky bottom-0 z-40 -mx-3 flex items-center justify-between border-t border-border bg-surface/95 px-3 py-3.5 shadow-lg backdrop-blur-sm sm:-mx-4 sm:px-4 lg:-mx-5 lg:px-5 xl:-mx-6 xl:px-6">
         <div className="flex items-center gap-3">
-          <span className="text-xs text-[#64748B] hidden sm:inline">Grand Total:</span>
-          <span className="text-lg font-mono font-extrabold text-[#0F172A] tabular-nums">
+          <span className="text-xs text-muted hidden sm:inline">Grand Total:</span>
+          <span className="text-lg font-mono font-extrabold text-text tabular-nums">
             ₹
             {(
               (contentLocked ? existingInvoice?.total_paise || totalPaise : totalPaise) / 100
             ).toLocaleString('en-IN')}
           </span>
           {remainingPaise != null && (
-            <span className="text-xs text-[#64748B] hidden md:inline">
+            <span className="text-xs text-muted hidden md:inline">
               · Project remaining {formatRupees(remainingPaise)}
             </span>
           )}

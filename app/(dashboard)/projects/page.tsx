@@ -329,12 +329,12 @@ export default function ProjectsPage() {
         <div>
           <Link
             href={`/projects/${row.id}`}
-            className="font-bold text-[#0F172A] hover:text-[#E32B2B] transition-colors"
+            className="font-bold text-text hover:text-brand-red-500 transition-colors"
           >
             {row.name}
           </Link>
-          <div className="text-xs text-[#64748B] mt-0.5 flex items-center gap-1.5">
-            <Building2 className="w-3.5 h-3.5 text-[#94A3B8]" />
+          <div className="text-xs text-muted mt-0.5 flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-subtle" />
             <span>{projectClientLabel(row)}</span>
           </div>
         </div>
@@ -351,13 +351,13 @@ export default function ProjectsPage() {
       header: 'Maintenance',
       render: (row: Project) => {
         if (!row.maintenance_status || row.maintenance_status === 'none') {
-          return <span className="text-xs text-[#94A3B8]">—</span>;
+          return <span className="text-xs text-subtle">—</span>;
         }
         return (
           <span
             className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
               row.maintenance_status === 'active'
-                ? 'bg-[#E8F0FE] text-[#2563EB] border-blue-200'
+                ? 'bg-info-tint text-info border-blue-200'
                 : 'bg-slate-100 text-slate-600 border-slate-200'
             }`}
           >
@@ -379,11 +379,11 @@ export default function ProjectsPage() {
       header: 'Deadline',
       sortable: true,
       render: (row: Project) => {
-        if (!row.end_date) return <span className="text-xs text-[#94A3B8]">No deadline</span>;
+        if (!row.end_date) return <span className="text-xs text-subtle">No deadline</span>;
         const d = new Date(row.end_date);
         const isPast = d < new Date() && row.status !== 'completed';
         return (
-          <span className={`text-xs font-mono font-medium ${isPast ? 'text-[#B91C1C]' : 'text-[#0F172A]'}`}>
+          <span className={`text-xs font-mono font-medium ${isPast ? 'text-danger' : 'text-text'}`}>
             {d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
           </span>
         );
@@ -396,7 +396,7 @@ export default function ProjectsPage() {
             header: 'Total',
             sortable: true,
             render: (row: Project) => (
-              <span className="text-xs font-mono font-semibold text-[#0F172A] tabular-nums">
+              <span className="text-xs font-mono font-semibold text-text tabular-nums">
                 ₹{((row.budget_paise || 0) / 100).toLocaleString('en-IN')}
               </span>
             ),
@@ -407,10 +407,10 @@ export default function ProjectsPage() {
             sortable: true,
             render: (row: Project) => (
               <div className="text-xs font-mono tabular-nums">
-                <div className="font-semibold text-[#0F172A]">
+                <div className="font-semibold text-text">
                   ₹{((row.remaining_paise ?? Math.max((row.budget_paise || 0) - (row.invoiced_paise || 0), 0)) / 100).toLocaleString('en-IN')}
                 </div>
-                <div className="text-[10px] text-[#64748B]">
+                <div className="text-[10px] text-muted">
                   invoiced ₹{((row.invoiced_paise || 0) / 100).toLocaleString('en-IN')}
                 </div>
               </div>
@@ -474,14 +474,14 @@ export default function ProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] font-heading">
+            <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
               Projects &amp; Sprints
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
               {projects.length} Total
             </span>
           </div>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-muted mt-1">
             Engineering deliverables, sprint milestones, team assignments, and monthly maintenance.
           </p>
         </div>
@@ -515,7 +515,7 @@ export default function ProjectsPage() {
       {/* ========================================================= */}
       {/* STATUS TABS (ORDERS LIST PATTERN) */}
       {/* ========================================================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E6E8EE] pb-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-2">
         <Tabs
           tabs={[
             { id: 'all', label: 'All Projects', count: tabCounts.all },
@@ -530,14 +530,14 @@ export default function ProjectsPage() {
         />
 
         {/* View mode toggle: Cards vs Table */}
-        <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0 bg-[#F6F7F9] p-1 rounded-[10px] border border-[#E6E8EE]">
+        <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0 bg-bg p-1 rounded-[10px] border border-border">
           <button
             type="button"
             onClick={() => setViewMode('cards')}
             className={`p-1.5 rounded-[8px] transition-colors ${
               viewMode === 'cards'
-                ? 'bg-white shadow-2xs text-[#0F172A] font-semibold'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-surface shadow-2xs text-text font-semibold'
+                : 'text-muted hover:text-text'
             }`}
             title="Card grid view"
           >
@@ -548,8 +548,8 @@ export default function ProjectsPage() {
             onClick={() => setViewMode('table')}
             className={`p-1.5 rounded-[8px] transition-colors ${
               viewMode === 'table'
-                ? 'bg-white shadow-2xs text-[#0F172A] font-semibold'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-surface shadow-2xs text-text font-semibold'
+                : 'text-muted hover:text-text'
             }`}
             title="Table list view"
           >
@@ -585,9 +585,9 @@ export default function ProjectsPage() {
           </Select>
         </div>
 
-        <div className="text-xs text-[#64748B] flex items-center gap-1">
+        <div className="text-xs text-muted flex items-center gap-1">
           <span>Showing</span>
-          <strong className="text-[#0F172A] font-semibold">{filteredProjects.length}</strong>
+          <strong className="text-text font-semibold">{filteredProjects.length}</strong>
           <span>of {projects.length} engagements</span>
         </div>
       </div>
@@ -596,7 +596,7 @@ export default function ProjectsPage() {
       {/* ERROR BANNER */}
       {/* ========================================================= */}
       {error && (
-        <div className="p-4 bg-[#FDECEC] border border-rose-200 rounded-[16px] flex items-center justify-between text-xs text-[#B91C1C]">
+        <div className="p-4 bg-danger-tint border border-rose-200 rounded-[16px] flex items-center justify-between text-xs text-danger">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
@@ -655,12 +655,12 @@ export default function ProjectsPage() {
             return (
               <div
                 key={project.id}
-                className="bg-white rounded-2xl border border-[#E6E8EE] shadow-[0_1px_2px_rgba(16,24,40,0.04),0_4px_16px_rgba(16,24,40,0.04)] hover:shadow-md hover:border-[#D0D5DD] transition-all flex flex-col justify-between p-5 group"
+                className="bg-surface rounded-2xl border border-border shadow-[0_1px_2px_rgba(16,24,40,0.04),0_4px_16px_rgba(16,24,40,0.04)] hover:shadow-md hover:border-[#D0D5DD] transition-all flex flex-col justify-between p-5 group"
               >
                 <div>
                   {/* Top Bar: Client name & Status Badge */}
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-xs font-semibold text-[#64748B] truncate uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-muted truncate uppercase tracking-wider">
                       {projectClientLabel(project)}
                     </span>
                     <StatusBadge status={project.status} type="project" />
@@ -669,27 +669,27 @@ export default function ProjectsPage() {
                   {/* Project Title */}
                   <Link
                     href={`/projects/${project.id}`}
-                    className="block text-base font-bold text-[#0F172A] group-hover:text-[#E32B2B] transition-colors font-heading"
+                    className="block text-base font-bold text-text group-hover:text-brand-red-500 transition-colors font-heading"
                   >
                     {project.name}
                   </Link>
 
                   {/* Optional Maintenance Pill */}
                   {isMaintenanceActive && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#E8F0FE] text-[#2563EB] border border-blue-200">
-                      <Zap className="w-3 h-3 text-[#2563EB]" />
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-info-tint text-info border border-blue-200">
+                      <Zap className="w-3 h-3 text-info" />
                       <span>Monthly Maintenance Active</span>
                     </div>
                   )}
 
                   {/* Description */}
-                  <p className="text-xs text-[#64748B] mt-2.5 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-muted mt-2.5 line-clamp-2 leading-relaxed">
                     {project.description || 'No detailed scope description provided.'}
                   </p>
                 </div>
 
                 {/* Card Footer: Team avatars + Deadline Pill */}
-                <div className="mt-5 pt-4 border-t border-[#E6E8EE] flex items-center justify-between gap-2">
+                <div className="mt-5 pt-4 border-t border-border flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <AvatarStack names={workerNames} max={3} size="sm" />
                   </div>
@@ -698,8 +698,8 @@ export default function ProjectsPage() {
                     <span
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border flex items-center gap-1 ${
                         isOverdue
-                          ? 'bg-[#FDECEC] text-[#B91C1C] border-rose-200'
-                          : 'bg-[#F6F7F9] text-[#64748B] border-[#E6E8EE]'
+                          ? 'bg-danger-tint text-danger border-rose-200'
+                          : 'bg-bg text-muted border-border'
                       }`}
                     >
                       <Clock className="w-3 h-3" />
@@ -707,7 +707,7 @@ export default function ProjectsPage() {
                     </span>
 
                     <Link href={`/projects/${project.id}`}>
-                      <div className="w-7 h-7 rounded-lg bg-[#F6F7F9] hover:bg-[#E32B2B] hover:text-white text-[#64748B] flex items-center justify-center transition-colors">
+                      <div className="w-7 h-7 rounded-lg bg-bg hover:bg-brand-red-500 hover:text-white text-muted flex items-center justify-center transition-colors">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </Link>
@@ -758,7 +758,7 @@ export default function ProjectsPage() {
           }
         >
           {modalError && (
-            <div className="mb-4 p-3 bg-[#FDECEC] border border-rose-200 rounded-[10px] text-xs text-[#B91C1C]">
+            <div className="mb-4 p-3 bg-danger-tint border border-rose-200 rounded-[10px] text-xs text-danger">
               {modalError}
             </div>
           )}
@@ -775,13 +775,13 @@ export default function ProjectsPage() {
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-3">
-                <label className="text-xs font-semibold text-[#0F172A]">
-                  Clients<span className="text-[#E32B2B] ml-0.5">*</span>
+                <label className="text-xs font-semibold text-text">
+                  Clients<span className="text-brand-red-500 ml-0.5">*</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsNewClientModalOpen(true)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#E32B2B] hover:text-[#C81F26] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-red-500 hover:text-[#C81F26] cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   New client
@@ -798,7 +798,7 @@ export default function ProjectsPage() {
                 placeholder="Select at least one client..."
                 emptyText="Select at least one client..."
               />
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-muted">
                 A project needs one or more clients. The first selected becomes the primary.
               </p>
             </div>
@@ -854,15 +854,15 @@ export default function ProjectsPage() {
             {/* ===================================================== */}
             {/* MONTHLY MAINTENANCE BILLING ACCORDION / TOGGLE */}
             {/* ===================================================== */}
-            <div className="rounded-xl border border-[#E6E8EE] overflow-hidden">
-              <div className="flex items-center justify-between gap-4 px-4 py-3 bg-white">
+            <div className="rounded-xl border border-border overflow-hidden">
+              <div className="flex items-center justify-between gap-4 px-4 py-3 bg-surface">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-[#E8F0FE] text-[#2563EB] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-info-tint text-info flex items-center justify-center shrink-0">
                     <Zap className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-[#0F172A]">Monthly maintenance</h3>
-                    <p className="text-[11px] text-[#64748B] mt-0.5">
+                    <h3 className="text-sm font-semibold text-text">Monthly maintenance</h3>
+                    <p className="text-[11px] text-muted mt-0.5">
                       Go Live bills the days left. Later months are created on the 1st.
                     </p>
                   </div>
@@ -871,7 +871,7 @@ export default function ProjectsPage() {
               </div>
 
               {hasMaintenance && (
-                <div className="px-4 py-4 bg-[#F8F9FB] border-t border-[#E6E8EE] space-y-4 animate-in fade-in duration-150">
+                <div className="px-4 py-4 bg-[#F8F9FB] border-t border-border space-y-4 animate-in fade-in duration-150">
                   <FormField
                     label="Monthly amount"
                     required
@@ -982,7 +982,7 @@ export default function ProjectsPage() {
           }
         >
           {clientModalError && (
-            <div className="mb-4 p-3 bg-[#FDECEC] border border-rose-200 rounded-[10px] text-xs text-[#B91C1C]">
+            <div className="mb-4 p-3 bg-danger-tint border border-rose-200 rounded-[10px] text-xs text-danger">
               {clientModalError}
             </div>
           )}

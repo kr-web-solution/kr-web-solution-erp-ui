@@ -93,6 +93,7 @@ export interface PaperInvoiceProps {
     method?: string | null;
     reference?: string | null;
     paid_at?: string | null;
+    note?: string | null;
   }>;
   upiQrSrc?: string | null;
   parentInvoiceNumber?: string | null;

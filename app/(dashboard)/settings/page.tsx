@@ -340,8 +340,8 @@ export default function SettingsCompanyPage() {
         <div className="flex items-center gap-3">
           <Avatar name={row.full_name} size="md" />
           <div>
-            <div className="font-bold text-[#0F172A]">{row.full_name}</div>
-            <div className="text-xs text-[#64748B] mt-0.5">{row.email}</div>
+            <div className="font-bold text-text">{row.full_name}</div>
+            <div className="text-xs text-muted mt-0.5">{row.email}</div>
           </div>
         </div>
       ),
@@ -351,7 +351,7 @@ export default function SettingsCompanyPage() {
       header: 'Workspace Role',
       sortable: true,
       render: (row: User) => (
-        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F6F7F9] text-[#0F172A] border border-[#E6E8EE] uppercase">
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-bg text-text border border-border uppercase">
           {roleLabel(row.role)}
         </span>
       ),
@@ -376,7 +376,7 @@ export default function SettingsCompanyPage() {
       key: 'created_at',
       header: 'Joined',
       render: (row: User) => (
-        <span className="text-xs text-[#64748B]">
+        <span className="text-xs text-muted">
           {new Date(row.created_at).toLocaleDateString('en-IN')}
         </span>
       ),
@@ -390,10 +390,10 @@ export default function SettingsCompanyPage() {
   return (
     <div className="w-full min-w-0 space-y-5 pb-24">
       <div>
-        <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] font-heading">
+        <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
           Settings
         </h1>
-        <p className="text-sm text-[#64748B] mt-1">
+        <p className="text-sm text-muted mt-1">
           Company details, email, people, and how bills are sent.
         </p>
       </div>
@@ -523,17 +523,17 @@ export default function SettingsCompanyPage() {
                   </FormField>
                 </div>
 
-                <div className="rounded-[12px] border border-[#E6E8EE] bg-[#F8FAFC] p-4 space-y-4">
+                <div className="rounded-[12px] border border-border bg-[#F8FAFC] p-4 space-y-4">
                   <div>
-                    <p className="text-sm font-semibold text-[#0F172A]">Tax &amp; payroll</p>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-sm font-semibold text-text">Tax &amp; payroll</p>
+                    <p className="text-xs text-muted mt-0.5">
                       Leave off until you register. Defaults are zero — no GST, PF, ESI, or PT.
                     </p>
                   </div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-sm font-medium text-[#0F172A]">Enable GST</p>
-                      <p className="text-xs text-[#64748B]">When off, invoices use 0% tax (Bill of Supply)</p>
+                      <p className="text-sm font-medium text-text">Enable GST</p>
+                      <p className="text-xs text-muted">When off, invoices use 0% tax (Bill of Supply)</p>
                     </div>
                     <Switch
                       checked={!!settings.gst_enabled}
@@ -545,8 +545,8 @@ export default function SettingsCompanyPage() {
                   </div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-sm font-medium text-[#0F172A]">GST unregistered</p>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-sm font-medium text-text">GST unregistered</p>
+                      <p className="text-xs text-muted">
                         When on and GSTIN is empty, invoices show GSTIN: N/A
                       </p>
                     </div>
@@ -559,9 +559,9 @@ export default function SettingsCompanyPage() {
                     />
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E6E8EE] bg-white px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-border bg-surface px-3 py-2">
                       <div>
-                        <p className="text-xs font-semibold text-[#0F172A]">PF</p>
+                        <p className="text-xs font-semibold text-text">PF</p>
                         <Input
                           type="number"
                           className="mt-1"
@@ -585,9 +585,9 @@ export default function SettingsCompanyPage() {
                         }}
                       />
                     </div>
-                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E6E8EE] bg-white px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-border bg-surface px-3 py-2">
                       <div>
-                        <p className="text-xs font-semibold text-[#0F172A]">ESI</p>
+                        <p className="text-xs font-semibold text-text">ESI</p>
                         <Input
                           type="number"
                           className="mt-1"
@@ -611,9 +611,9 @@ export default function SettingsCompanyPage() {
                         }}
                       />
                     </div>
-                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[#E6E8EE] bg-white px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 rounded-[10px] border border-border bg-surface px-3 py-2">
                       <div>
-                        <p className="text-xs font-semibold text-[#0F172A]">PT (₹ / month)</p>
+                        <p className="text-xs font-semibold text-text">PT (₹ / month)</p>
                         <Input
                           type="number"
                           className="mt-1"
@@ -641,17 +641,17 @@ export default function SettingsCompanyPage() {
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-[10px] border border-[#E6E8EE]">
-                  <div className="border-b border-[#E6E8EE] bg-[#F6F7F9] px-3.5 py-2.5">
-                    <p className="text-xs font-bold text-[#0F172A]">Invoice prefix scheme (default)</p>
-                    <p className="mt-0.5 text-[11px] text-[#64748B]">
+                <div className="overflow-hidden rounded-[10px] border border-border">
+                  <div className="border-b border-border bg-bg px-3.5 py-2.5">
+                    <p className="text-xs font-bold text-text">Invoice prefix scheme (default)</p>
+                    <p className="mt-0.5 text-[11px] text-muted">
                       GST ON: KRWS-SVC-2026-1001 · GST OFF: KRWS-SVC-2026-G-1001 (calendar year, separate counters)
                     </p>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[480px] text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#E6E8EE] text-[10px] font-bold tracking-wider text-[#64748B] uppercase">
+                        <tr className="border-b border-border text-[10px] font-bold tracking-wider text-muted uppercase">
                           <th className="px-3.5 py-2">Service</th>
                           <th className="px-3.5 py-2">Prefix</th>
                           <th className="px-3.5 py-2">Example</th>
@@ -668,12 +668,12 @@ export default function SettingsCompanyPage() {
                           const next = settings.invoice_sequences?.[seqKey] ?? 1001;
                           return (
                             <tr key={`${row.code}-${row.gst || 'on'}`}>
-                              <td className="px-3.5 py-2.5 font-semibold text-[#0F172A]">{row.service}</td>
-                              <td className="px-3.5 py-2.5 font-mono text-[#64748B]">{row.prefix}</td>
-                              <td className="px-3.5 py-2.5 font-mono text-[#0F172A]">
+                              <td className="px-3.5 py-2.5 font-semibold text-text">{row.service}</td>
+                              <td className="px-3.5 py-2.5 font-mono text-muted">{row.prefix}</td>
+                              <td className="px-3.5 py-2.5 font-mono text-text">
                                 {row.example?.replace(/-1001$/, `-${next}`) || row.example}
                               </td>
-                              <td className="px-3.5 py-2.5 text-right font-mono text-[#64748B]">{next}</td>
+                              <td className="px-3.5 py-2.5 text-right font-mono text-muted">{next}</td>
                             </tr>
                           );
                         })}
@@ -688,16 +688,16 @@ export default function SettingsCompanyPage() {
                       <AuthenticatedImage
                         src={settings.company_logo_url!}
                         alt="Company logo"
-                        className="h-14 w-14 rounded-lg border border-[#E6E8EE] object-contain bg-white"
+                        className="h-14 w-14 rounded-lg border border-border object-contain bg-surface"
                       />
                     ) : (
                       <img
                         src={settings.company_logo_url || '/brand/krws-mark.png'}
                         alt="Company logo"
-                        className="h-14 w-14 rounded-lg border border-[#E6E8EE] object-contain bg-white"
+                        className="h-14 w-14 rounded-lg border border-border object-contain bg-surface"
                       />
                     )}
-                    <label className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#E6E8EE] bg-white px-3 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]">
+                    <label className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-text hover:bg-[#F8FAFC]">
                       {isUploadingLogo ? 'Uploading…' : 'Upload logo'}
                       <input
                         type="file"
@@ -723,7 +723,7 @@ export default function SettingsCompanyPage() {
                       />
                     </label>
                     {settings.company_logo_content_hash && (
-                      <span className="font-mono text-[10px] text-[#94A3B8]">
+                      <span className="font-mono text-[10px] text-subtle">
                         sha256:{settings.company_logo_content_hash.slice(0, 12)}…
                       </span>
                     )}
@@ -741,16 +741,16 @@ export default function SettingsCompanyPage() {
                   />
                 </FormField>
 
-                <div className="rounded-[12px] border border-[#E6E8EE] bg-[#F8FAFC] p-4 space-y-3">
+                <div className="rounded-[12px] border border-border bg-[#F8FAFC] p-4 space-y-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#0F172A]">GST registrations</p>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-sm font-semibold text-text">GST registrations</p>
+                    <p className="text-xs text-muted mt-0.5">
                       Multi-state GSTINs with effective dates. New invoices pick the registration
                       matching the client state and invoice date; the choice is frozen on issue.
                     </p>
                   </div>
                   {gstRegs.length === 0 ? (
-                    <p className="text-xs text-[#94A3B8]">
+                    <p className="text-xs text-subtle">
                       No extra registrations — invoices use the company GSTIN above.
                     </p>
                   ) : (
@@ -758,17 +758,17 @@ export default function SettingsCompanyPage() {
                       {gstRegs.map((reg) => (
                         <li
                           key={reg.id}
-                          className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-[#E6E8EE] bg-white px-3 py-2 text-xs"
+                          className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs"
                         >
                           <div>
-                            <p className="font-mono font-semibold text-[#0F172A]">{reg.gstin}</p>
-                            <p className="text-[#64748B]">
+                            <p className="font-mono font-semibold text-text">{reg.gstin}</p>
+                            <p className="text-muted">
                               State {reg.state_code}
                               {reg.state ? ` · ${reg.state}` : ''}
                               {reg.is_primary ? ' · Primary' : ''}
                               {!reg.is_active ? ' · Inactive' : ''}
                             </p>
-                            <p className="text-[#94A3B8]">
+                            <p className="text-subtle">
                               {reg.effective_from}
                               {reg.effective_to ? ` → ${reg.effective_to}` : ' → open'}
                             </p>
@@ -776,7 +776,7 @@ export default function SettingsCompanyPage() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 text-[#B91C1C]"
+                            className="h-8 text-danger"
                             onClick={async () => {
                               try {
                                 await settingsApi.deleteGstRegistration(reg.id);
@@ -845,7 +845,7 @@ export default function SettingsCompanyPage() {
                     onChange={(e) => setGstForm({ ...gstForm, address: e.target.value })}
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="flex items-center gap-2 text-xs text-[#64748B]">
+                    <label className="flex items-center gap-2 text-xs text-muted">
                       <input
                         type="checkbox"
                         checked={gstForm.is_primary}
@@ -935,11 +935,11 @@ export default function SettingsCompanyPage() {
                   </FormField>
                 </div>
 
-                <div className="space-y-4 border-t border-[#E6E8EE] pt-4">
-                  <h3 className="text-xs font-bold tracking-wider text-[#0F172A] uppercase">
+                <div className="space-y-4 border-t border-border pt-4">
+                  <h3 className="text-xs font-bold tracking-wider text-text uppercase">
                     Payment Details
                   </h3>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-muted">
                     Enter each detail separately. These are combined automatically on invoices and payment emails.
                   </p>
 
@@ -1054,7 +1054,7 @@ export default function SettingsCompanyPage() {
                                 : settings.bank_upi_qr_url
                             }
                             alt="UPI QR"
-                            className="h-20 w-20 rounded-lg border border-[#E6E8EE] object-contain bg-white"
+                            className="h-20 w-20 rounded-lg border border-border object-contain bg-surface"
                           />
                         )}
                       </div>
@@ -1069,11 +1069,11 @@ export default function SettingsCompanyPage() {
                     settings.bank_paypal_id ||
                     settings.bank_upi_details ||
                     settings.bank_wire_instructions) && (
-                    <div className="rounded-[10px] border border-[#E6E8EE] bg-[#F6F7F9] px-3.5 py-3">
-                      <p className="mb-1 text-[10px] font-bold tracking-wider text-[#64748B] uppercase">
+                    <div className="rounded-[10px] border border-border bg-bg px-3.5 py-3">
+                      <p className="mb-1 text-[10px] font-bold tracking-wider text-muted uppercase">
                         Preview on invoices
                       </p>
-                      <p className="text-xs leading-5 text-[#0F172A]">
+                      <p className="text-xs leading-5 text-text">
                         {[
                           settings.bank_beneficiary_name &&
                             `Beneficiary: ${settings.bank_beneficiary_name}`,
@@ -1089,8 +1089,8 @@ export default function SettingsCompanyPage() {
                           .join(' | ') || settings.bank_upi_details}
                       </p>
                       {settings.bank_wire_instructions?.trim() && (
-                        <div className="mt-2 space-y-0.5 border-t border-[#E6E8EE] pt-2">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                        <div className="mt-2 space-y-0.5 border-t border-border pt-2">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-muted">
                             Wire / NEFT
                           </p>
                           {settings.bank_wire_instructions
@@ -1098,7 +1098,7 @@ export default function SettingsCompanyPage() {
                             .map((l) => l.trim())
                             .filter(Boolean)
                             .map((line, i) => (
-                              <p key={i} className="text-[11px] text-[#64748B]">
+                              <p key={i} className="text-[11px] text-muted">
                                 • {line}
                               </p>
                             ))}
@@ -1117,12 +1117,12 @@ export default function SettingsCompanyPage() {
                     />
                   </FormField>
 
-                  <div className="rounded-[12px] border border-[#E6E8EE] bg-[#F8FAFC] p-4 space-y-3">
+                  <div className="rounded-[12px] border border-border bg-[#F8FAFC] p-4 space-y-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#0F172A]">
+                      <p className="text-sm font-semibold text-text">
                         Terms by invoice type
                       </p>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-muted mt-0.5">
                         One clause per line. Used when an invoice has no custom notes.
                       </p>
                     </div>
@@ -1168,18 +1168,18 @@ export default function SettingsCompanyPage() {
                   </div>
                 </div>
 
-                <div className="rounded-[12px] border border-[#E6E8EE] bg-[#F8FAFC] p-4 space-y-3">
+                <div className="rounded-[12px] border border-border bg-[#F8FAFC] p-4 space-y-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#0F172A]">
+                    <p className="text-sm font-semibold text-text">
                       Recent company profile changes
                     </p>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-xs text-muted mt-0.5">
                       Settings overwrites are logged. Issued invoices keep their frozen
                       snapshot — changing the profile does not rewrite historical PDFs.
                     </p>
                   </div>
                   {settingsAudit.length === 0 ? (
-                    <p className="text-xs text-[#94A3B8]">No profile field changes recorded yet.</p>
+                    <p className="text-xs text-subtle">No profile field changes recorded yet.</p>
                   ) : (
                     <ul className="space-y-2 max-h-56 overflow-y-auto">
                       {settingsAudit.slice(0, 12).map((row) => {
@@ -1198,15 +1198,15 @@ export default function SettingsCompanyPage() {
                         return (
                           <li
                             key={row.id}
-                            className="rounded-lg border border-[#E6E8EE] bg-white px-3 py-2 text-xs"
+                            className="rounded-lg border border-border bg-surface px-3 py-2 text-xs"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold text-[#0F172A]">
+                              <span className="font-semibold text-text">
                                 {row.actor_name || row.actor_email || 'System'}
                               </span>
-                              <span className="text-[#94A3B8] tabular-nums">{when}</span>
+                              <span className="text-subtle tabular-nums">{when}</span>
                             </div>
-                            <p className="mt-1 text-[#64748B]">
+                            <p className="mt-1 text-muted">
                               Changed: {fields.join(', ') || row.action}
                             </p>
                           </li>
@@ -1266,7 +1266,7 @@ export default function SettingsCompanyPage() {
                         <button
                           type="button"
                           onClick={() => setShowSmtpPassword(!showSmtpPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A]"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle hover:text-text"
                         >
                           {showSmtpPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -1289,10 +1289,10 @@ export default function SettingsCompanyPage() {
                     </FormField>
                   </div>
 
-                  <div className="flex items-center justify-between p-3 bg-[#F6F7F9] border border-[#E6E8EE] rounded-xl">
+                  <div className="flex items-center justify-between p-3 bg-bg border border-border rounded-xl">
                     <div>
-                      <div className="text-xs font-bold text-[#0F172A]">Use SSL / TLS Encryption</div>
-                      <div className="text-[11px] text-[#64748B]">Recommended for port 465 (SSL) or 587 (STARTTLS)</div>
+                      <div className="text-xs font-bold text-text">Use SSL / TLS Encryption</div>
+                      <div className="text-[11px] text-muted">Recommended for port 465 (SSL) or 587 (STARTTLS)</div>
                     </div>
                     <Switch
                       checked={smtpForm.smtp_use_tls}
@@ -1300,10 +1300,10 @@ export default function SettingsCompanyPage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between p-3 bg-[#F6F7F9] border border-[#E6E8EE] rounded-xl">
+                  <div className="flex items-center justify-between p-3 bg-bg border border-border rounded-xl">
                     <div>
-                      <div className="text-xs font-bold text-[#0F172A]">Automatic email send</div>
-                      <div className="text-[11px] text-[#64748B]">
+                      <div className="text-xs font-bold text-text">Automatic email send</div>
+                      <div className="text-[11px] text-muted">
                         When on, the system sends invoice / reminder / overdue emails automatically.
                         When off, only manual Send and test email work.
                       </div>
@@ -1350,7 +1350,7 @@ export default function SettingsCompanyPage() {
                       <span>Send Test</span>
                     </Button>
                   </div>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] text-muted">
                     A verification test message will be sent through the saved SMTP parameters above.
                   </p>
                 </div>
@@ -1398,14 +1398,14 @@ export default function SettingsCompanyPage() {
                 icon={<FileCode className="w-4 h-4" />}
               >
                 <div className="space-y-4">
-                  <div className="rounded-[10px] border border-[#E6E8EE] bg-[#FFF1F0] px-3.5 py-3 text-xs text-[#0F172A]">
+                  <div className="rounded-[10px] border border-border bg-brand-red-tint px-3.5 py-3 text-xs text-text">
                     Emails now send as clear branded <strong>HTML</strong> (with a plain-text fallback).
                     Layout, amount callouts, bank details, and PDF notes are managed by the system.
                     You can still edit the <strong>subject line</strong> below.
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-semibold text-text uppercase tracking-wider mb-1.5">
                       Select Template
                     </label>
                     <Select
@@ -1430,14 +1430,14 @@ export default function SettingsCompanyPage() {
                     />
                   </FormField>
 
-                  <div className="overflow-hidden rounded-[10px] border border-[#E6E8EE]">
-                    <div className="border-b border-[#E6E8EE] bg-[#F6F7F9] px-3.5 py-2.5">
-                      <p className="text-xs font-bold text-[#0F172A]">HTML body (system managed)</p>
-                      <p className="mt-0.5 text-[11px] text-[#64748B]">
+                  <div className="overflow-hidden rounded-[10px] border border-border">
+                    <div className="border-b border-border bg-bg px-3.5 py-2.5">
+                      <p className="text-xs font-bold text-text">HTML body (system managed)</p>
+                      <p className="mt-0.5 text-[11px] text-muted">
                         Includes company header, amount banner, invoice facts, bank/UPI box, and footer.
                       </p>
                     </div>
-                    <div className="space-y-2 px-3.5 py-3 text-xs text-[#64748B]">
+                    <div className="space-y-2 px-3.5 py-3 text-xs text-muted">
                       {[
                         ['invoice_sent', 'Invoice send — amount, due date, bank details, PDF note'],
                         ['payment_reminder', 'Friendly reminder before / on due date'],
@@ -1450,14 +1450,14 @@ export default function SettingsCompanyPage() {
                         <div
                           key={id}
                           className={`flex items-start justify-between gap-3 rounded-lg px-2.5 py-2 ${
-                            selectedTemplate?.id === id ? 'bg-[#FFF1F0] text-[#0F172A]' : 'bg-white'
+                            selectedTemplate?.id === id ? 'bg-brand-red-tint text-text' : 'bg-surface'
                           }`}
                         >
                           <div>
-                            <p className="font-semibold text-[#0F172A]">{id}</p>
-                            <p className="text-[11px] text-[#64748B]">{desc}</p>
+                            <p className="font-semibold text-text">{id}</p>
+                            <p className="text-[11px] text-muted">{desc}</p>
                           </div>
-                          <span className="shrink-0 rounded-full border border-[#E6E8EE] bg-white px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#15803D] uppercase">
+                          <span className="shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#15803D] uppercase">
                             HTML
                           </span>
                         </div>
@@ -1493,12 +1493,12 @@ export default function SettingsCompanyPage() {
                   ['18:00 IST', 'Send payment reminders using each plan’s “remind every N days” setting.'],
                   ['Hourly', 'Follow up on overdue invoices after a founder sets the reminder hours.'],
                 ].map(([title, body]) => (
-                  <div key={title} className="rounded-xl border border-[#E6E8EE] bg-[#F8F9FB] p-3">
-                    <p className="text-sm font-semibold text-[#0F172A] flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#E32B2B]" />
+                  <div key={title} className="rounded-xl border border-border bg-[#F8F9FB] p-3">
+                    <p className="text-sm font-semibold text-text flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-brand-red-500" />
                       {title}
                     </p>
-                    <p className="text-xs text-[#64748B] leading-relaxed mt-1.5">{body}</p>
+                    <p className="text-xs text-muted leading-relaxed mt-1.5">{body}</p>
                   </div>
                 ))}
               </div>
@@ -1508,9 +1508,9 @@ export default function SettingsCompanyPage() {
 
       {/* STICKY BOTTOM SAVE BAR */}
       {hasUnsavedChanges && (
-        <div className="sticky bottom-4 z-30 bg-white border border-[#E6E8EE] rounded-xl px-4 py-3 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-xs font-semibold text-[#0F172A] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#E32B2B] animate-pulse" />
+        <div className="sticky bottom-4 z-30 bg-surface border border-border rounded-xl px-4 py-3 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-text flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-brand-red-500 animate-pulse" />
             <span>You have unsaved changes in company profile.</span>
           </span>
 
@@ -1560,7 +1560,7 @@ export default function SettingsCompanyPage() {
           }
         >
           {userModalError && (
-            <div className="mb-4 p-3 bg-[#FDECEC] border border-rose-200 rounded-[10px] text-xs text-[#B91C1C]">
+            <div className="mb-4 p-3 bg-danger-tint border border-rose-200 rounded-[10px] text-xs text-danger">
               {userModalError}
             </div>
           )}

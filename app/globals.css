@@ -1,40 +1,41 @@
 @import "tailwindcss";
 
+/* Semantic palette driven by --kr-* so light/dark can swap without rebuilding utilities */
 @theme {
-  --color-brand-red-500: #E32B2B;
-  --color-brand-red-hover: #C81F26;
-  --color-brand-red-active: #A8171E;
-  --color-brand-red-tint: #FFF1F0;
-  --color-brand-logo-red: #FF3330;
+  --color-brand-red-500: var(--kr-brand-red-500);
+  --color-brand-red-hover: var(--kr-brand-red-hover);
+  --color-brand-red-active: var(--kr-brand-red-active);
+  --color-brand-red-tint: var(--kr-brand-red-tint);
+  --color-brand-logo-red: var(--kr-brand-logo-red);
 
-  --color-brand-yellow-400: #FADC59;
-  --color-brand-yellow-hover: #F5D23E;
-  --color-brand-yellow-tint: #FEF6D8;
-  --color-brand-text-on-yellow: #5B4300;
+  --color-brand-yellow-400: var(--kr-brand-yellow-400);
+  --color-brand-yellow-hover: var(--kr-brand-yellow-hover);
+  --color-brand-yellow-tint: var(--kr-brand-yellow-tint);
+  --color-brand-text-on-yellow: var(--kr-brand-text-on-yellow);
 
-  --color-ink-900: #12141C;
-  --color-ink-800: #1D202B;
-  --color-ink-700: #272B38;
+  --color-ink-900: var(--kr-ink-900);
+  --color-ink-800: var(--kr-ink-800);
+  --color-ink-700: var(--kr-ink-700);
 
-  --color-bg: #F6F7F9;
-  --color-surface: #FFFFFF;
-  --color-border: #E6E8EE;
-  --color-text: #0F172A;
-  --color-muted: #64748B;
-  --color-subtle: #94A3B8;
+  --color-bg: var(--kr-bg);
+  --color-surface: var(--kr-surface);
+  --color-border: var(--kr-border);
+  --color-text: var(--kr-text);
+  --color-muted: var(--kr-muted);
+  --color-subtle: var(--kr-subtle);
 
-  --color-success: #16A34A;
-  --color-success-tint: #E8F7EE;
-  --color-info: #2563EB;
-  --color-info-tint: #E8F0FE;
-  --color-danger: #B91C1C;
-  --color-danger-tint: #FDECEC;
-  --color-violet: #7C3AED;
-  --color-violet-tint: #F1EAFE;
-  --color-neutral: #EEF1F5;
+  --color-success: var(--kr-success);
+  --color-success-tint: var(--kr-success-tint);
+  --color-info: var(--kr-info);
+  --color-info-tint: var(--kr-info-tint);
+  --color-danger: var(--kr-danger);
+  --color-danger-tint: var(--kr-danger-tint);
+  --color-violet: var(--kr-violet);
+  --color-violet-tint: var(--kr-violet-tint);
+  --color-neutral: var(--kr-neutral);
 
-  --font-sans: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: var(--font-heading), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: var(--font-plus-jakarta), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Density 8 spacing scale (KR Flat Ops) */
   --spacing-ops-1: 8px;
@@ -46,15 +47,88 @@
 }
 
 @layer base {
-  :root {
-    --bg: #F6F7F9;
-    --surface: #FFFFFF;
-    --border: #E6E8EE;
-    --text: #0F172A;
-    --muted: #64748B;
-    --subtle: #94A3B8;
-    --brand: #E32B2B;
-    --accent: #FADC59;
+  :root,
+  [data-theme='light'] {
+    color-scheme: light;
+    --kr-brand-red-500: #E32B2B;
+    --kr-brand-red-hover: #C81F26;
+    --kr-brand-red-active: #A8171E;
+    --kr-brand-red-tint: #FFF1F0;
+    --kr-brand-logo-red: #FF3330;
+    --kr-brand-yellow-400: #FADC59;
+    --kr-brand-yellow-hover: #F5D23E;
+    --kr-brand-yellow-tint: #FEF6D8;
+    --kr-brand-text-on-yellow: #5B4300;
+    --kr-ink-900: #12141C;
+    --kr-ink-800: #1D202B;
+    --kr-ink-700: #272B38;
+    --kr-bg: #F6F7F9;
+    --kr-surface: #FFFFFF;
+    --kr-border: #E6E8EE;
+    --kr-text: #0F172A;
+    --kr-muted: #64748B;
+    --kr-subtle: #94A3B8;
+    --kr-success: #16A34A;
+    --kr-success-tint: #E8F7EE;
+    --kr-info: #2563EB;
+    --kr-info-tint: #E8F0FE;
+    --kr-danger: #B91C1C;
+    --kr-danger-tint: #FDECEC;
+    --kr-violet: #7C3AED;
+    --kr-violet-tint: #F1EAFE;
+    --kr-neutral: #EEF1F5;
+    --kr-overlay: rgba(18, 20, 28, 0.55);
+    --kr-shadow-card: 0 8px 24px rgba(15, 23, 42, 0.04);
+    --kr-scrollbar: #D0D5DD;
+    --kr-scrollbar-hover: #98A2B3;
+
+    /* Legacy aliases */
+    --bg: var(--kr-bg);
+    --surface: var(--kr-surface);
+    --border: var(--kr-border);
+    --text: var(--kr-text);
+    --muted: var(--kr-muted);
+    --subtle: var(--kr-subtle);
+    --brand: var(--kr-brand-red-500);
+    --accent: var(--kr-brand-yellow-400);
+  }
+
+  /* Ink surfaces + same brand accents (KR Flat Ops dark) */
+  [data-theme='dark'],
+  .dark {
+    color-scheme: dark;
+    --kr-brand-red-500: #F04545;
+    --kr-brand-red-hover: #E32B2B;
+    --kr-brand-red-active: #C81F26;
+    --kr-brand-red-tint: #2A1416;
+    --kr-brand-logo-red: #FF4D4A;
+    --kr-brand-yellow-400: #FADC59;
+    --kr-brand-yellow-hover: #F5D23E;
+    --kr-brand-yellow-tint: #2A2410;
+    /* On dark yellow-tint surfaces; accent buttons use text-text instead */
+    --kr-brand-text-on-yellow: #FADC59;
+    --kr-ink-900: #F1F5F9;
+    --kr-ink-800: #E2E8F0;
+    --kr-ink-700: #CBD5E1;
+    --kr-bg: #0B0D14;
+    --kr-surface: #12141C;
+    --kr-border: #272B38;
+    --kr-text: #F1F5F9;
+    --kr-muted: #94A3B8;
+    --kr-subtle: #64748B;
+    --kr-success: #22C55E;
+    --kr-success-tint: #0F2A1A;
+    --kr-info: #3B82F6;
+    --kr-info-tint: #0F1A2E;
+    --kr-danger: #F87171;
+    --kr-danger-tint: #2A1212;
+    --kr-violet: #A78BFA;
+    --kr-violet-tint: #1E1530;
+    --kr-neutral: #1D202B;
+    --kr-overlay: rgba(0, 0, 0, 0.65);
+    --kr-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --kr-scrollbar: #3A4050;
+    --kr-scrollbar-hover: #5A6275;
   }
 
   * {
@@ -192,12 +266,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D0D5DD;
+  background: var(--kr-scrollbar);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #98A2B3;
+  background: var(--kr-scrollbar-hover);
 }
 
 .skip-to-content {
@@ -205,8 +279,8 @@
   top: -9999px;
   left: 1rem;
   z-index: 100;
-  background-color: #12141C;
-  color: #FFFFFF;
+  background-color: var(--kr-ink-900);
+  color: var(--kr-surface);
   padding: 0.5rem 1rem;
   font-weight: 600;
   border-radius: 8px;

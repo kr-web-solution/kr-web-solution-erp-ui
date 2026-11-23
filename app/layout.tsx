@@ -14,7 +14,7 @@ const plusJakartaSans = localFont({
       style: 'normal',
     },
   ],
-  variable: '--font-heading',
+  variable: '--font-plus-jakarta',
   display: 'swap',
 });
 
@@ -26,7 +26,7 @@ const inter = localFont({
       style: 'normal',
     },
   ],
-  variable: '--font-sans',
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -48,14 +48,37 @@ export const viewport: Viewport = {
   themeColor: '#F6F7F9',
 };
 
+const themeInitScript = `
+(function(){
+  try {
+    var stored = localStorage.getItem('kr_theme');
+    var pref = (stored === 'light' || stored === 'dark' || stored === 'system') ? stored : 'system';
+    var resolved = pref === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : pref;
+    var root = document.documentElement;
+    root.dataset.theme = resolved;
+    root.classList.toggle('dark', resolved === 'dark');
+    root.style.colorScheme = resolved;
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${inter.variable}`}>
-      <body className="antialiased font-sans bg-[#F6F7F9] text-[#0F172A] selection:bg-[#FFF1F0] selection:text-[#E32B2B]">
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="antialiased font-sans bg-bg text-text selection:bg-brand-red-tint selection:text-brand-red-500">
         <Providers>
           {children}
           <Toaster
@@ -63,10 +86,13 @@ export default function RootLayout({
             richColors
             closeButton
             toastOptions={{
+              className: 'border-border bg-surface text-text',
               style: {
                 borderRadius: '12px',
-                border: '1px solid #E6E8EE',
-                boxShadow: '0 4px 16px rgba(16,24,40,.06)',
+                border: '1px solid var(--kr-border)',
+                background: 'var(--kr-surface)',
+                color: 'var(--kr-text)',
+                boxShadow: 'var(--kr-shadow-card)',
                 fontFamily: 'var(--font-sans)',
               },
             }}

@@ -119,7 +119,7 @@ export function EngagementDocumentsPanel({
   return (
     <div className="space-y-4">
       {isFounder && (
-        <div className="flex flex-col sm:flex-row sm:items-end gap-3 pb-3 border-b border-[#E6E8EE]">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-3 pb-3 border-b border-border">
           {showKindSelect && !lockedKind && (
             <div className="flex-1">
               <FormField label="Document type">
@@ -155,7 +155,7 @@ export function EngagementDocumentsPanel({
       )}
 
       {visible.length === 0 ? (
-        <p className="text-sm text-[#64748B] py-2 flex items-center gap-2">
+        <p className="text-sm text-muted py-2 flex items-center gap-2">
           <Paperclip className="w-4 h-4" /> {emptyLabel}
         </p>
       ) : (
@@ -163,13 +163,13 @@ export function EngagementDocumentsPanel({
           {visible.map((doc) => (
             <li
               key={doc.id}
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-[#E6E8EE] bg-white px-3 py-2.5"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2.5"
             >
               <div className="flex items-start gap-2 min-w-0">
-                <FileText className="w-4 h-4 text-[#64748B] mt-0.5 shrink-0" />
+                <FileText className="w-4 h-4 text-muted mt-0.5 shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0F172A] truncate">{doc.title}</p>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-sm font-semibold text-text truncate">{doc.title}</p>
+                  <p className="text-[11px] text-muted">
                     {KIND_LABELS[doc.doc_kind] || doc.doc_kind} · {doc.original_filename} ·{' '}
                     {formatBytes(doc.size_bytes)}
                   </p>

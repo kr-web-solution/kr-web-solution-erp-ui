@@ -17,7 +17,7 @@ import { categoryLabel, dueStatusLabel, todayISO } from './constants';
 function dueBadgeClass(status?: string | null) {
   if (status === 'overdue') return 'bg-red-50 text-red-700';
   if (status === 'due_soon') return 'bg-amber-50 text-amber-800';
-  return 'bg-[#F1F5F9] text-[#64748B]';
+  return 'bg-[#F1F5F9] text-muted';
 }
 
 function suggestNextRenewal(row: CompanyExpense): string {
@@ -119,7 +119,7 @@ export function RenewalsPanel({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium text-[#0F172A]">{r.title}</p>
+                  <p className="font-medium text-text">{r.title}</p>
                   {r.due_status ? (
                     <span
                       className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${dueBadgeClass(r.due_status)}`}
@@ -128,15 +128,15 @@ export function RenewalsPanel({
                     </span>
                   ) : null}
                 </div>
-                <p className="text-[#64748B]">
+                <p className="text-muted">
                   {categoryLabel(r.section, r.category)}
                   {r.vendor ? ` · ${r.vendor}` : ''}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="text-right">
-                  <p className="font-medium text-[#0F172A]">{formatINR(r.amount_paise)}</p>
-                  <p className="text-[#64748B]">
+                  <p className="font-medium text-text">{formatINR(r.amount_paise)}</p>
+                  <p className="text-muted">
                     {r.next_renewal_on ? formatDate(r.next_renewal_on) : '—'}
                   </p>
                 </div>
@@ -161,7 +161,7 @@ export function RenewalsPanel({
         title={selected ? `Renew ${selected.title}` : 'Complete renewal'}
       >
         <form onSubmit={submitRenew} className="space-y-4">
-          <p className="text-sm text-[#64748B]">
+          <p className="text-sm text-muted">
             Record this payment’s receipt and set the next renewal date.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">

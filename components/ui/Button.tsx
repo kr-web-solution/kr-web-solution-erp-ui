@@ -70,12 +70,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       primary:
         'bg-brand-red-500 hover:bg-brand-red-hover active:bg-brand-red-active text-white',
       accent:
-        'bg-brand-yellow-400 hover:bg-brand-yellow-hover active:bg-[#E8C84A] text-text border border-transparent',
+        'bg-brand-yellow-400 hover:bg-brand-yellow-hover active:bg-brand-yellow-hover text-text border border-transparent',
       secondary:
         'bg-surface hover:bg-bg active:bg-neutral text-text border border-border',
       ghost:
         'bg-transparent hover:bg-bg active:bg-neutral text-muted hover:text-text',
-      danger: 'bg-danger hover:bg-[#991B1B] text-white',
+      danger: 'bg-danger hover:bg-brand-red-active text-white',
       'outline-danger':
         'bg-surface hover:bg-danger-tint border border-danger/30 text-danger',
     }[variant];

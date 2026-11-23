@@ -140,16 +140,16 @@ export function ProjectFilesPanel({
   };
 
   return (
-    <section className="rounded-xl border border-[#E6E8EE] bg-white overflow-hidden">
-      <div className="px-4 py-3 border-b border-[#E6E8EE] flex items-center justify-between gap-2">
+    <section className="rounded-xl border border-border bg-surface overflow-hidden">
+      <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-[#64748B]" />
-          <h2 className="text-sm font-semibold text-[#0F172A]">Project files</h2>
+          <FileText className="w-4 h-4 text-muted" />
+          <h2 className="text-sm font-semibold text-text">Project files</h2>
         </div>
       </div>
 
       {isFounder && (
-        <div className="px-4 py-3 border-b border-[#E6E8EE] space-y-3 bg-[#F8FAFC]">
+        <div className="px-4 py-3 border-b border-border space-y-3 bg-[#F8FAFC]">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label="Title">
               <input
@@ -157,7 +157,7 @@ export function ProjectFilesPanel({
                 value={uploadTitle}
                 onChange={(e) => setUploadTitle(e.target.value)}
                 placeholder="Defaults to filename"
-                className="w-full rounded-xl border border-[#E6E8EE] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
               />
             </FormField>
             <FormField label="Document type">
@@ -174,7 +174,7 @@ export function ProjectFilesPanel({
               onChange={(e) => setUploadDescription(e.target.value)}
               rows={2}
               placeholder="Optional notes about this file"
-              className="w-full rounded-xl border border-[#E6E8EE] bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
             />
           </FormField>
           <div>
@@ -227,7 +227,7 @@ export function ProjectFilesPanel({
                         type="text"
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="w-full rounded-xl border border-[#E6E8EE] bg-white px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                        className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
                       />
                     </FormField>
                     <FormField label="Description">
@@ -235,7 +235,7 @@ export function ProjectFilesPanel({
                         value={editDescription}
                         onChange={(e) => setEditDescription(e.target.value)}
                         rows={2}
-                        className="w-full rounded-xl border border-[#E6E8EE] bg-white px-3 py-2 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                        className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
                       />
                     </FormField>
                     <FormField label="Document type">
@@ -263,13 +263,13 @@ export function ProjectFilesPanel({
                 ) : (
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0F172A] truncate">{doc.title}</p>
+                      <p className="text-sm font-semibold text-text truncate">{doc.title}</p>
                       {doc.description && (
                         <p className="text-xs text-[#475569] mt-0.5 whitespace-pre-wrap">
                           {doc.description}
                         </p>
                       )}
-                      <p className="text-[11px] text-[#64748B] truncate mt-0.5">
+                      <p className="text-[11px] text-muted truncate mt-0.5">
                         {KIND_LABEL[doc.doc_kind] || 'Other'} · {doc.original_filename} ·{' '}
                         {formatBytes(doc.size_bytes || 0)}
                       </p>

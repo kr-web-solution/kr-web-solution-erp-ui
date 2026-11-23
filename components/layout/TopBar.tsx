@@ -7,6 +7,7 @@ import { User as UserIcon, ChevronDown } from 'lucide-react';
 import { BellIcon, LogoutIcon, MenuIcon } from '@/components/icons';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { Avatar } from '@/components/ui/Avatar';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { dashboardApi } from '@/lib/api/client';
 import { breadcrumbsFor, routes } from '@/lib/routes';
 import { isPrivileged, roleLabel } from '@/lib/roles';
@@ -45,8 +46,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   const breadcrumbs = breadcrumbsFor(pathname);
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full min-w-0 shrink-0 items-center justify-between gap-3 border-b border-[#E6E8EE] bg-white px-3 sm:h-16 sm:gap-4 sm:px-4 lg:px-5 xl:px-6">
-      {/* Left: Hamburger & Breadcrumbs */}
+    <header className="sticky top-0 z-40 flex h-14 w-full min-w-0 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-3 sm:h-16 sm:gap-4 sm:px-4 lg:px-5 xl:px-6">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
@@ -55,24 +55,24 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
             e.stopPropagation();
             onOpenMobileMenu();
           }}
-          className="relative z-50 -ml-1 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[#0F172A] hover:bg-[#F6F7F9] active:bg-[#EEF1F5] lg:hidden"
+          className="relative z-50 -ml-1 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-text hover:bg-bg active:bg-neutral lg:hidden"
           aria-label="Open mobile navigation"
         >
           <MenuIcon size={20} />
         </button>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#64748B] truncate">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted">
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
             return (
               <React.Fragment key={crumb.href + idx}>
-                {idx > 0 && <span className="text-[#94A3B8]">/</span>}
+                {idx > 0 && <span className="text-subtle">/</span>}
                 {isLast ? (
-                  <span className="font-bold text-[#E32B2B] truncate">{crumb.label}</span>
+                  <span className="truncate font-bold text-brand-red-500">{crumb.label}</span>
                 ) : (
                   <Link
                     href={crumb.href}
-                    className="hover:text-[#0F172A] font-medium truncate hidden sm:inline"
+                    className="hidden truncate font-medium hover:text-text sm:inline"
                   >
                     {crumb.label}
                   </Link>
@@ -83,85 +83,98 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
         </nav>
       </div>
 
-      {/* Right Controls */}
-      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-        {/* Founder Needs Action Bell Icon with Red Badge */}
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <ThemeToggle />
+
         {isPrivileged(user?.role) && (
           <Link
             href={routes.needsAction}
-            title={needsActionCount > 0 ? `${needsActionCount} overdue invoices need decision` : 'Notifications'}
-            className="relative p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F6F7F9] rounded-[10px] transition-colors"
+            title={
+              needsActionCount > 0
+                ? `${needsActionCount} overdue invoices need decision`
+                : 'Notifications'
+            }
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-bg hover:text-text"
+            aria-label={
+              needsActionCount > 0
+                ? `${needsActionCount} items need action`
+                : 'Notifications'
+            }
           >
             <BellIcon size={16} />
             {needsActionCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#E32B2B] text-white text-[10px] font-bold font-mono flex items-center justify-center ring-2 ring-white">
+              <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand-red-500 font-mono text-[10px] font-bold text-white ring-2 ring-surface">
                 {needsActionCount > 9 ? '9+' : needsActionCount}
               </span>
             )}
           </Link>
         )}
 
-        {/* Today's Date */}
-        <div className="hidden md:flex items-center text-xs font-mono font-medium text-[#64748B] tabular-nums select-none bg-[#F6F7F9] px-2.5 py-1 rounded-[10px] border border-[#E6E8EE]">
+        <div className="hidden items-center rounded-[10px] border border-border bg-bg px-2.5 py-1 font-mono text-xs font-medium text-muted tabular-nums select-none md:flex">
           {todayFormatted}
         </div>
 
-        {/* Role Pill */}
         {user && (
-          <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-[#F6F7F9] text-[#64748B] border border-[#E6E8EE]">
+          <span className="hidden items-center rounded-full border border-border bg-bg px-2 py-0.5 text-[10px] font-bold tracking-wider text-muted uppercase sm:inline-flex">
             {roleLabel(user.role)}
           </span>
         )}
 
-        {/* Avatar Menu */}
         <div className="relative">
           <button
             type="button"
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="flex items-center gap-2 p-1 rounded-xl hover:bg-[#F6F7F9] transition-colors cursor-pointer select-none"
+            aria-expanded={profileDropdownOpen}
+            aria-haspopup="menu"
+            className="flex cursor-pointer items-center gap-2 rounded-xl p-1 transition-colors select-none hover:bg-bg"
+            aria-label="Account menu"
           >
             <Avatar
               name={user?.full_name || 'KR'}
               size="sm"
-              className="w-8 h-8 text-[11px]"
+              className="h-8 w-8 text-[11px]"
             />
-            <span className="hidden lg:inline text-xs font-bold text-[#0F172A] max-w-[120px] truncate">
+            <span className="hidden max-w-[120px] truncate text-xs font-bold text-text lg:inline">
               {user?.full_name}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
+            <ChevronDown className="h-3.5 w-3.5 text-muted" />
           </button>
 
-          {/* Profile Dropdown */}
           {profileDropdownOpen && (
             <>
               <div
                 className="fixed inset-0 z-40"
                 onClick={() => setProfileDropdownOpen(false)}
               />
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-[#E6E8EE] rounded-2xl shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-4 py-2.5 border-b border-[#E6E8EE]">
-                  <div className="text-xs font-bold text-[#0F172A] truncate">
+              <div
+                role="menu"
+                className="absolute right-0 z-50 mt-2 w-48 rounded-2xl border border-border bg-surface py-1 shadow-xl animate-in fade-in zoom-in-95 duration-100"
+              >
+                <div className="border-b border-border px-4 py-2.5">
+                  <div className="truncate text-xs font-bold text-text">
                     {user?.full_name}
                   </div>
-                  <div className="text-[11px] text-[#64748B] truncate">{user?.email}</div>
+                  <div className="truncate text-[11px] text-muted">{user?.email}</div>
                 </div>
 
                 <Link
                   href="/profile"
+                  role="menuitem"
                   onClick={() => setProfileDropdownOpen(false)}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F6F7F9] transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-text transition-colors hover:bg-bg"
                 >
-                  <UserIcon className="w-4 h-4 text-[#64748B]" />
+                  <UserIcon className="h-4 w-4 text-muted" />
                   <span>My Profile</span>
                 </Link>
 
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     setProfileDropdownOpen(false);
                     logout();
                   }}
-                  className="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FDECEC] transition-colors cursor-pointer text-left border-t border-[#E6E8EE]"
+                  className="flex w-full cursor-pointer items-center gap-2 border-t border-border px-4 py-2 text-left text-xs font-semibold text-danger transition-colors hover:bg-danger-tint"
                 >
                   <LogoutIcon size={16} />
                   <span>Sign Out</span>

@@ -29,9 +29,9 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
 
   if (mode === 'worker') {
     return (
-      <div className="rounded-xl border border-[#E6E8EE] p-4 text-sm text-[#64748B]">
+      <div className="rounded-xl border border-border p-4 text-sm text-muted">
         AMC status:{' '}
-        <strong className="text-[#0F172A]">{active ? 'Active' : 'Not active'}</strong>
+        <strong className="text-text">{active ? 'Active' : 'Not active'}</strong>
         {engagement.warranty_ends_on && (
           <p className="mt-2 text-xs">Warranty ends: {engagement.warranty_ends_on}</p>
         )}
@@ -41,15 +41,15 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
 
   if (mode === 'client') {
     return (
-      <div className="rounded-xl border border-[#E6E8EE] bg-[#F8F9FB] p-4 space-y-2">
-        <p className="text-sm font-semibold text-[#0F172A]">
+      <div className="rounded-xl border border-border bg-[#F8F9FB] p-4 space-y-2">
+        <p className="text-sm font-semibold text-text">
           {active ? 'Maintenance plan active' : 'No active maintenance plan'}
         </p>
         {engagement.warranty_ends_on && (
-          <p className="text-xs text-[#64748B]">Warranty until {engagement.warranty_ends_on}</p>
+          <p className="text-xs text-muted">Warranty until {engagement.warranty_ends_on}</p>
         )}
         {engagement.quoted_paise != null && engagement.engagement_kind === 'amc_only' && (
-          <p className="text-xs text-[#64748B]">Plan value: {formatPaise(engagement.quoted_paise)}</p>
+          <p className="text-xs text-muted">Plan value: {formatPaise(engagement.quoted_paise)}</p>
         )}
       </div>
     );
@@ -57,7 +57,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[#FEF6D8] bg-[#FFFCED] p-3 text-xs text-[#5B4300]">
+      <div className="rounded-xl border border-[#FEF6D8] bg-[#FFFCED] p-3 text-xs text-brand-text-on-yellow">
         <strong>Handover</strong> (phase 13) can include warranty. <strong>Maintenance</strong> (phase 14) is the ongoing support retainer.
       </div>
 
@@ -66,7 +66,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
           <p>
             Monthly: <strong>{formatPaise(engagement.recurring.amount_paise)}</strong>
           </p>
-          <p className="text-[#64748B]">
+          <p className="text-muted">
             Send day {engagement.recurring.send_day} · Next run {engagement.recurring.next_run_date} ·{' '}
             {engagement.recurring.active ? 'Active' : 'Paused'}
           </p>
@@ -120,7 +120,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
       )}
 
       {engagement.warranty_ends_on && (
-        <p className="text-xs text-[#64748B]">Warranty ends on {engagement.warranty_ends_on}</p>
+        <p className="text-xs text-muted">Warranty ends on {engagement.warranty_ends_on}</p>
       )}
     </div>
   );

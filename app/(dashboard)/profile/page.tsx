@@ -105,12 +105,12 @@ export default function ProfilePage() {
   return (
     <div className="w-full min-w-0 space-y-6 pb-20">
       {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-[#E6E8EE] pb-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] font-heading">
+          <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
             My Account &amp; Security
           </h1>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-muted mt-1">
             Manage your personal credentials, workspace identification, and security preferences.
           </p>
         </div>
@@ -119,7 +119,7 @@ export default function ProfilePage() {
           variant="ghost"
           size="sm"
           onClick={() => logout()}
-          className="text-[#B91C1C] hover:bg-rose-50 h-9 self-start sm:self-auto"
+          className="text-danger hover:bg-rose-50 h-9 self-start sm:self-auto"
         >
           <LogOut className="w-3.5 h-3.5 mr-1.5" />
           <span>Sign Out</span>
@@ -138,16 +138,16 @@ export default function ProfilePage() {
             <Avatar name={user.full_name} size="lg" />
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-[#0F172A]">{user.full_name}</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FFF1F0] text-[#E32B2B] border border-rose-200">
+                <h2 className="text-base font-bold text-text">{user.full_name}</h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-red-tint text-brand-red-500 border border-rose-200">
                   {user.role.replace('_', ' ')}
                 </span>
               </div>
-              <p className="text-xs text-[#64748B] mt-0.5">{user.email}</p>
+              <p className="text-xs text-muted mt-0.5">{user.email}</p>
             </div>
           </div>
 
-          <form onSubmit={handleUpdateName} className="space-y-4 pt-4 border-t border-[#E6E8EE]">
+          <form onSubmit={handleUpdateName} className="space-y-4 pt-4 border-t border-border">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Full Name">
                 <Input
@@ -183,7 +183,7 @@ export default function ProfilePage() {
         icon={<Key className="w-4 h-4" />}
       >
         {passwordError && (
-          <div className="mb-4 p-3.5 bg-[#FDECEC] border border-rose-200 rounded-[10px] flex items-center gap-2 text-xs text-[#B91C1C]">
+          <div className="mb-4 p-3.5 bg-danger-tint border border-rose-200 rounded-[10px] flex items-center gap-2 text-xs text-danger">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{passwordError}</span>
           </div>
@@ -202,7 +202,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle hover:text-text"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -211,8 +211,8 @@ export default function ProfilePage() {
             {newPassword.length > 0 && (
               <div className="mt-2 space-y-1.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#64748B]">Strength</span>
-                  <span className="font-semibold text-[#0F172A]">{strengthLevel}</span>
+                  <span className="text-muted">Strength</span>
+                  <span className="font-semibold text-text">{strengthLevel}</span>
                 </div>
                 <div className="h-1.5 w-full bg-[#E6E8EE] rounded-full overflow-hidden">
                   <div
@@ -235,8 +235,8 @@ export default function ProfilePage() {
           </FormField>
 
           {/* Requirements Checklist */}
-          <div className="p-3 bg-[#F6F7F9] border border-[#E6E8EE] rounded-[10px] space-y-2 text-xs">
-            <div className="font-semibold text-[#0F172A]">Password requirements:</div>
+          <div className="p-3 bg-bg border border-border rounded-[10px] space-y-2 text-xs">
+            <div className="font-semibold text-text">Password requirements:</div>
             <div className="flex items-center gap-2">
               <div
                 className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${
@@ -247,7 +247,7 @@ export default function ProfilePage() {
               >
                 {hasMinLength ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : '•'}
               </div>
-              <span className={hasMinLength ? 'text-emerald-700 font-medium' : 'text-[#64748B]'}>
+              <span className={hasMinLength ? 'text-emerald-700 font-medium' : 'text-muted'}>
                 At least 8 characters
               </span>
             </div>
@@ -261,7 +261,7 @@ export default function ProfilePage() {
               >
                 {hasNumber ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : '•'}
               </div>
-              <span className={hasNumber ? 'text-emerald-700 font-medium' : 'text-[#64748B]'}>
+              <span className={hasNumber ? 'text-emerald-700 font-medium' : 'text-muted'}>
                 At least one number (0-9)
               </span>
             </div>
@@ -275,7 +275,7 @@ export default function ProfilePage() {
               >
                 {hasUppercase ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : '•'}
               </div>
-              <span className={hasUppercase ? 'text-emerald-700 font-medium' : 'text-[#64748B]'}>
+              <span className={hasUppercase ? 'text-emerald-700 font-medium' : 'text-muted'}>
                 At least one uppercase letter (A-Z)
               </span>
             </div>

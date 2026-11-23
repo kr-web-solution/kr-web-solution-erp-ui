@@ -13,7 +13,7 @@ export function Skeleton({ className = '', width, height }: SkeletonProps) {
   return (
     <div
       style={{ width, height }}
-      className={cn('animate-pulse rounded-lg bg-[#EEF1F5]', className)}
+      className={cn('animate-pulse rounded-lg bg-neutral', className)}
       aria-hidden
     />
   );
@@ -21,7 +21,7 @@ export function Skeleton({ className = '', width, height }: SkeletonProps) {
 
 export function TableRowSkeleton({ cols = 5 }: { cols?: number }) {
   return (
-    <tr className="border-b border-[#E6E8EE]/60">
+    <tr className="border-b border-border/60">
       {Array.from({ length: cols }).map((_, i) => (
         <td key={i} className="px-4 py-4">
           <Skeleton className={cn('h-4 w-full', i === 0 ? 'max-w-[140px]' : 'max-w-[100px]')} />

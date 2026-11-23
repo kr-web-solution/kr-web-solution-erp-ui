@@ -29,7 +29,7 @@
 | Flat surfaces, clear borders, typography hierarchy | Glassmorphism, multi-layer shadows, 3D |
 | One brand accent system (red + yellow) | Purple/indigo SaaS defaults |
 | Lucide outline icons, consistent 1.5–2px stroke | Emoji icons, mixed fill/outline at same level |
-| Light mode as default ops surface | Dark-as-default (optional later for finance night shift) |
+| Light mode as default ops surface; dark + system via ThemeToggle | Dark-as-default (avoid) |
 
 ## Color tokens (KR — use these, not skill blue)
 

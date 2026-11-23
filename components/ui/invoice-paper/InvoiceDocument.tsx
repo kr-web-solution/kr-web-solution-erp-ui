@@ -860,6 +860,7 @@ export function InvoiceDocument({
                         : null,
                       formatRupees(p.amount_paise || 0),
                       p.reference ? `UTR/Ref: ${p.reference}` : null,
+                      (p.note || "").trim() || null,
                     ].filter(Boolean);
                     return (
                       <p

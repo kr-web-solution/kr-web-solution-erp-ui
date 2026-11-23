@@ -257,8 +257,8 @@ export default function WorkerHomePage() {
     <div className="w-full min-w-0 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-[#0F172A]">My work</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
+          <h1 className="text-xl font-semibold text-text">My work</h1>
+          <p className="text-sm text-muted mt-0.5">
             {home.profile.job_title || 'Team member'}
             {home.profile.department ? ` · ${home.profile.department}` : ''}
           </p>
@@ -280,9 +280,9 @@ export default function WorkerHomePage() {
       {home.latest_announcement && (
         <SectionCard
           title="Notice"
-          icon={<Megaphone className="w-4 h-4 text-[#E32B2B]" />}
+          icon={<Megaphone className="w-4 h-4 text-brand-red-500" />}
         >
-          <p className="text-sm font-medium text-[#0F172A]">{home.latest_announcement.title}</p>
+          <p className="text-sm font-medium text-text">{home.latest_announcement.title}</p>
           <p className="text-sm text-[#475569] mt-1 whitespace-pre-wrap">{home.latest_announcement.body}</p>
         </SectionCard>
       )}
@@ -304,7 +304,7 @@ export default function WorkerHomePage() {
               </span>
             )}
             {attendance?.check_in_at && (
-              <span className="text-xs text-[#64748B] flex items-center gap-1">
+              <span className="text-xs text-muted flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 In {new Date(attendance.check_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 {attendance.check_out_at
@@ -321,7 +321,7 @@ export default function WorkerHomePage() {
           </div>
 
           {home.today_tasks.length === 0 ? (
-            <p className="text-sm text-[#94A3B8]">No tasks for today yet.</p>
+            <p className="text-sm text-subtle">No tasks for today yet.</p>
           ) : (
             <ul className="space-y-2">
               {home.today_tasks.map((task) => (
@@ -332,7 +332,7 @@ export default function WorkerHomePage() {
                   <button
                     type="button"
                     onClick={() => toggleTask(task)}
-                    className="mt-0.5 text-[#64748B] hover:text-emerald-600"
+                    className="mt-0.5 text-muted hover:text-emerald-600"
                     aria-label="Toggle done"
                   >
                     <CheckCircle2
@@ -342,13 +342,13 @@ export default function WorkerHomePage() {
                   <div className="min-w-0">
                     <p
                       className={`text-sm ${
-                        task.status === 'done' ? 'line-through text-[#94A3B8]' : 'text-[#0F172A]'
+                        task.status === 'done' ? 'line-through text-subtle' : 'text-text'
                       }`}
                     >
                       {task.title}
                     </p>
                     {task.project_name && (
-                      <p className="text-xs text-[#64748B]">{task.project_name}</p>
+                      <p className="text-xs text-muted">{task.project_name}</p>
                     )}
                   </div>
                 </li>
@@ -361,7 +361,7 @@ export default function WorkerHomePage() {
           {balance && (
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-[#64748B]">Casual</span>
+                <span className="text-muted">Casual</span>
                 <span className="font-medium text-right">
                   {formatLeaveHoursDays(
                     balance.casual_remaining_hours ??
@@ -377,7 +377,7 @@ export default function WorkerHomePage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B]">Sick</span>
+                <span className="text-muted">Sick</span>
                 <span className="font-medium text-right">
                   {formatLeaveHoursDays(
                     balance.sick_remaining_hours ?? balance.sick_remaining * WORK_HOURS_PER_DAY,
@@ -391,7 +391,7 @@ export default function WorkerHomePage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B]">Unpaid used</span>
+                <span className="text-muted">Unpaid used</span>
                 <span className="font-medium">
                   {formatLeaveHoursDays(
                     balance.unpaid_used_hours ?? balance.unpaid_used * WORK_HOURS_PER_DAY,
@@ -399,7 +399,7 @@ export default function WorkerHomePage() {
                   )}
                 </span>
               </div>
-              <p className="text-xs text-[#94A3B8]">1 day = {WORK_HOURS_PER_DAY}h · half day = 4h</p>
+              <p className="text-xs text-subtle">1 day = {WORK_HOURS_PER_DAY}h · half day = 4h</p>
               <Button size="sm" className="w-full mt-2" onClick={() => setLeaveOpen(true)}>
                 Apply leave
               </Button>
@@ -416,17 +416,17 @@ export default function WorkerHomePage() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <SectionCard title="My projects" icon={<FolderKanban className="w-4 h-4" />}>
           {home.projects.length === 0 ? (
-            <p className="text-sm text-[#94A3B8]">No projects assigned.</p>
+            <p className="text-sm text-subtle">No projects assigned.</p>
           ) : (
             <ul className="space-y-2">
               {home.projects.map((p) => (
                 <li key={p.id}>
                   <Link
                     href={routes.project(p.id)}
-                    className="text-sm text-[#0F172A] hover:text-[#E32B2B] flex justify-between gap-2"
+                    className="text-sm text-text hover:text-brand-red-500 flex justify-between gap-2"
                   >
                     <span>{p.name}</span>
-                    <span className="text-xs text-[#94A3B8] capitalize">{p.status}</span>
+                    <span className="text-xs text-subtle capitalize">{p.status}</span>
                   </Link>
                 </li>
               ))}
@@ -436,21 +436,21 @@ export default function WorkerHomePage() {
 
         <SectionCard title="Expenses" icon={<Wallet className="w-4 h-4" />}>
           <div className="flex justify-between items-center mb-3">
-            <p className="text-xs text-[#64748B]">Open claims</p>
+            <p className="text-xs text-muted">Open claims</p>
             <Button size="sm" variant="secondary" onClick={() => setExpenseOpen(true)}>
               <Plus className="w-4 h-4" /> Claim
             </Button>
           </div>
           {home.open_expenses.length === 0 ? (
-            <p className="text-sm text-[#94A3B8]">No open expenses.</p>
+            <p className="text-sm text-subtle">No open expenses.</p>
           ) : (
             <ul className="space-y-2">
               {home.open_expenses.map((e: ExpenseClaim) => (
                 <li key={e.id} className="flex justify-between text-sm gap-2">
-                  <span className="capitalize text-[#0F172A]">
+                  <span className="capitalize text-text">
                     {e.category} · {formatDate(e.expense_date)}
                   </span>
-                  <span className="text-[#64748B]">
+                  <span className="text-muted">
                     {formatINR(e.amount_paise)} · {e.status}
                   </span>
                 </li>
@@ -461,17 +461,17 @@ export default function WorkerHomePage() {
 
         <SectionCard title="Documents" icon={<FileText className="w-4 h-4" />}>
           {docs.length === 0 ? (
-            <p className="text-sm text-[#94A3B8]">No documents yet.</p>
+            <p className="text-sm text-subtle">No documents yet.</p>
           ) : (
             <ul className="space-y-2">
               {docs.map((d) => (
                 <li key={d.id}>
                   <button
                     type="button"
-                    className="text-sm text-[#0F172A] hover:text-[#E32B2B]"
+                    className="text-sm text-text hover:text-brand-red-500"
                     onClick={() => staffApi.openDocument(d.id).catch(() => toast.error('Download failed'))}
                   >
-                    {d.title} <span className="text-xs text-[#94A3B8]">({d.kind})</span>
+                    {d.title} <span className="text-xs text-subtle">({d.kind})</span>
                   </button>
                 </li>
               ))}
@@ -482,8 +482,8 @@ export default function WorkerHomePage() {
         <SectionCard title="Payslips" icon={<Receipt className="w-4 h-4" />}>
           {home.latest_payslip ? (
             <div className="text-sm space-y-2">
-              <p className="font-medium text-[#0F172A]">{home.latest_payslip.month_key}</p>
-              <p className="text-[#64748B]">
+              <p className="font-medium text-text">{home.latest_payslip.month_key}</p>
+              <p className="text-muted">
                 Net {formatINR(home.latest_payslip.net_paise)}
               </p>
               <Button
@@ -497,7 +497,7 @@ export default function WorkerHomePage() {
               </Button>
             </div>
           ) : (
-            <p className="text-sm text-[#94A3B8]">No payslips published yet.</p>
+            <p className="text-sm text-subtle">No payslips published yet.</p>
           )}
         </SectionCard>
       </div>
@@ -660,7 +660,7 @@ export default function WorkerHomePage() {
               Bank change pending founder/admin approval.
             </p>
           )}
-          <p className="text-xs text-[#94A3B8]">
+          <p className="text-xs text-subtle">
             Phone and address update immediately. Bank changes need approval.
           </p>
           <div className="flex justify-end gap-2">

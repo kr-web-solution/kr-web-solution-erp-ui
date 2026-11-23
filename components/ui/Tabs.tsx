@@ -26,26 +26,32 @@ export function Tabs({
 }: TabsProps) {
   if (variant === 'pill') {
     return (
-      <div className={`flex items-center gap-1.5 overflow-x-auto pb-1 ${className}`}>
+      <div
+        role="tablist"
+        aria-orientation="horizontal"
+        className={`flex items-center gap-1.5 overflow-x-auto pb-1 ${className}`}
+      >
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab;
           return (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => onChange(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                 isActive
-                  ? 'bg-[#E32B2B] text-white shadow-xs'
-                  : 'bg-white text-[#64748B] hover:text-[#0F172A] hover:bg-[#F6F7F9] border border-[#E6E8EE]'
+                  ? 'bg-brand-red-500 text-white shadow-xs'
+                  : 'border border-border bg-surface text-muted hover:bg-bg hover:text-text'
               }`}
             >
-              {tab.icon && <span>{tab.icon}</span>}
+              {tab.icon && <span aria-hidden>{tab.icon}</span>}
               <span>{tab.label}</span>
               {typeof tab.count === 'number' && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-[#F6F7F9] text-[#64748B]'
+                  className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] tabular-nums ${
+                    isActive ? 'bg-white/20 text-white' : 'bg-bg text-muted'
                   }`}
                 >
                   {tab.count}
@@ -59,34 +65,39 @@ export function Tabs({
   }
 
   return (
-    <div className={`border-b border-[#E6E8EE] flex items-center gap-4 sm:gap-6 overflow-x-auto ${className}`}>
+    <div
+      role="tablist"
+      aria-orientation="horizontal"
+      className={`flex items-center gap-4 overflow-x-auto border-b border-border sm:gap-6 ${className}`}
+    >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTab;
         return (
           <button
             key={tab.id}
             type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`group relative flex items-center gap-2 py-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:text-[#E32B2B] ${
-              isActive ? 'text-[#E32B2B]' : 'text-[#64748B] hover:text-[#0F172A]'
+            className={`group relative flex items-center gap-2 whitespace-nowrap py-3 text-sm font-semibold transition-colors focus-visible:text-brand-red-500 focus-visible:outline-none ${
+              isActive ? 'text-brand-red-500' : 'text-muted hover:text-text'
             }`}
           >
-            {tab.icon && <span className="shrink-0">{tab.icon}</span>}
+            {tab.icon && <span className="shrink-0" aria-hidden>{tab.icon}</span>}
             <span>{tab.label}</span>
             {typeof tab.count === 'number' && (
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-bold tabular-nums transition-colors ${
+                className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums transition-colors ${
                   isActive
-                    ? 'bg-[#FFF1F0] text-[#E32B2B]'
-                    : 'bg-[#F6F7F9] text-[#64748B] group-hover:bg-[#EEF1F5]'
+                    ? 'bg-brand-red-tint text-brand-red-500'
+                    : 'bg-bg text-muted group-hover:bg-neutral'
                 }`}
               >
                 {tab.count}
               </span>
             )}
-            {/* Red Underline indicator */}
             {isActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E32B2B] rounded-t-full" />
+              <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-t-full bg-brand-red-500" aria-hidden />
             )}
           </button>
         );

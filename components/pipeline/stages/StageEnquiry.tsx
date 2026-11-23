@@ -52,7 +52,7 @@ export function StageEnquiry({
             </Select>
           </FormField>
           {!engagement.enquiry_source && (
-            <p className="mt-2 text-[11px] text-[#B91C1C] font-medium">
+            <p className="mt-2 text-[11px] text-danger font-medium">
               Set a source to unlock Advance.
             </p>
           )}

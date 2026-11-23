@@ -52,11 +52,11 @@ export function EngagementMoneyPanel({
 
   if (clientSimple) {
     return (
-      <div className="rounded-xl border border-[#E6E8EE] bg-[#F8F9FB] p-4">
-        <p className="text-xs font-semibold text-[#64748B] uppercase tracking-wide">
+      <div className="rounded-xl border border-border bg-[#F8F9FB] p-4">
+        <p className="text-xs font-semibold text-muted uppercase tracking-wide">
           Agreed project value
         </p>
-        <p className="text-xl font-bold text-[#0F172A] mt-1">
+        <p className="text-xl font-bold text-text mt-1">
           {formatPaise(engagement.quoted_paise)}
         </p>
       </div>

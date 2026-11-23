@@ -82,8 +82,8 @@ export default function CompanyExpensesOverviewPage() {
   return (
     <div className="w-full min-w-0 space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#0F172A]">Company expenses</h1>
-        <p className="mt-1 text-sm text-[#64748B]">
+        <h1 className="text-2xl font-semibold text-text">Company expenses</h1>
+        <p className="mt-1 text-sm text-muted">
           Studio spend by section — open a section to add or edit. Staff claims stay under Staff.
         </p>
       </div>
@@ -130,27 +130,27 @@ export default function CompanyExpensesOverviewPage() {
           <Link
             key={sec.id}
             href={routes.expenseSection(sec.slug)}
-            className="group block rounded-xl border border-border bg-surface p-5 transition-colors hover:border-[#E32B2B]/40 hover:bg-[#FFF8F8]"
+            className="group block rounded-xl border border-border bg-surface p-5 transition-colors hover:border-[#E32B2B]/40 hover:bg-brand-red-tint"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-bg text-[#E32B2B]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-bg text-brand-red-500">
                   {SECTION_ICONS[sec.slug]}
                 </div>
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#0F172A]">{sec.label}</h2>
-                  <p className="mt-0.5 text-xs text-[#64748B]">{sec.hint}</p>
+                  <h2 className="text-[15px] font-bold text-text">{sec.label}</h2>
+                  <p className="mt-0.5 text-xs text-muted">{sec.hint}</p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#94A3B8] transition-transform group-hover:translate-x-0.5 group-hover:text-[#E32B2B]" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-brand-red-500" />
             </div>
-            <p className="mt-4 text-lg font-semibold text-[#0F172A]">
+            <p className="mt-4 text-lg font-semibold text-text">
               {loading ? (
-                <span className="inline-block h-6 w-24 animate-pulse rounded-md bg-[#EEF1F5]" aria-hidden />
+                <span className="inline-block h-6 w-24 animate-pulse rounded-md bg-neutral" aria-hidden />
               ) : (
                 formatINR(totalsBySection[sec.id] || 0)
               )}
-              <span className="ml-1.5 text-xs font-normal text-[#94A3B8]">total</span>
+              <span className="ml-1.5 text-xs font-normal text-subtle">total</span>
             </p>
           </Link>
         ))}

@@ -40,15 +40,15 @@ export function ProjectDocFields({
   };
 
   return (
-    <div className="rounded-xl border border-[#E6E8EE] overflow-hidden">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 bg-white">
+    <div className="rounded-xl border border-border overflow-hidden">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 bg-surface">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[#F6F7F9] text-[#0F172A] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-bg text-text flex items-center justify-center shrink-0">
             <FileText className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-[#0F172A]">Project documents</h3>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
+            <h3 className="text-sm font-semibold text-text">Project documents</h3>
+            <p className="text-[11px] text-muted mt-0.5">
               Quotation, agreement, or any other file. Add as many as you need.
             </p>
           </div>
@@ -61,14 +61,14 @@ export function ProjectDocFields({
               { key: `doc_${Date.now()}`, kind: 'other', name: '', file: null },
             ])
           }
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#E32B2B] hover:text-[#C81F26] cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-red-500 hover:text-[#C81F26] cursor-pointer shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           Add
         </button>
       </div>
 
-      <div className="px-4 py-3 bg-[#F8F9FB] border-t border-[#E6E8EE] space-y-2">
+      <div className="px-4 py-3 bg-[#F8F9FB] border-t border-border space-y-2">
         {docs.map((row) => (
           <div key={row.key} className="grid grid-cols-1 sm:grid-cols-[140px_1fr_1fr_auto] gap-2 items-center">
             <Select
@@ -94,7 +94,7 @@ export function ProjectDocFields({
               placeholder="Document name"
               onChange={(e) => update(row.key, { name: e.target.value })}
             />
-            <label className="flex items-center h-10 px-3 rounded-[10px] border border-[#E6E8EE] bg-white text-xs text-[#64748B] cursor-pointer truncate">
+            <label className="flex items-center h-10 px-3 rounded-[10px] border border-border bg-surface text-xs text-muted cursor-pointer truncate">
               <span className="truncate">{row.file ? row.file.name : 'Choose file'}</span>
               <input
                 type="file"
@@ -106,7 +106,7 @@ export function ProjectDocFields({
             <button
               type="button"
               onClick={() => onChange(docs.filter((item) => item.key !== row.key))}
-              className="h-10 w-10 rounded-lg text-[#94A3B8] hover:text-[#B91C1C] hover:bg-white cursor-pointer flex items-center justify-center"
+              className="h-10 w-10 rounded-lg text-subtle hover:text-danger hover:bg-surface cursor-pointer flex items-center justify-center"
               aria-label="Remove document"
             >
               <Trash2 className="w-4 h-4" />
@@ -114,7 +114,7 @@ export function ProjectDocFields({
           </div>
         ))}
         {docs.length === 0 && (
-          <p className="text-xs text-[#64748B]">No documents. Add a quotation, agreement, or other file.</p>
+          <p className="text-xs text-muted">No documents. Add a quotation, agreement, or other file.</p>
         )}
       </div>
     </div>

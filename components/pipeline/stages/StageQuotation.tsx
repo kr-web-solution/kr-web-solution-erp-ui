@@ -74,7 +74,7 @@ export function StageQuotation({
           title="Quoted amount"
           subtitle="Must be set before advancing from quotation"
         >
-          <div className="rounded-2xl border border-[#E6E8EE] bg-[#FBFBFC] p-4">
+          <div className="rounded-2xl border border-border bg-[#FBFBFC] p-4">
             {isFounder ? (
               <EngagementMoneyPanel
                 engagement={engagement}
@@ -83,12 +83,12 @@ export function StageQuotation({
                 onSave={async (data) => onUpdate(data, 'Quote values saved')}
               />
             ) : (
-              <p className="text-2xl font-heading font-bold text-[#0F172A]">
+              <p className="text-2xl font-heading font-bold text-text">
                 {formatPaise(engagement.quoted_paise)}
               </p>
             )}
             {isFounder && !hasQuoteAmount && (
-              <p className="mt-2 text-[11px] text-[#B91C1C] font-medium">
+              <p className="mt-2 text-[11px] text-danger font-medium">
                 Enter quoted amount to unlock Advance.
               </p>
             )}

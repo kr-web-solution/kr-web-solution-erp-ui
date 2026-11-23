@@ -27,46 +27,44 @@ interface BadgeConfig {
 }
 
 const PROJECT_STATUS: Record<string, BadgeConfig> = {
-  lead: { label: 'Not started', bg: 'bg-[#EEF1F5]', text: 'text-[#64748B]', border: 'border-[#E6E8EE]', dot: 'bg-[#64748B]' },
-  running: { label: 'Running', bg: 'bg-[#E8F7EE]', text: 'text-[#16A34A]', border: 'border-[#16A34A]/20', dot: 'bg-[#16A34A]' },
-  on_hold: { label: 'On Hold', bg: 'bg-[#FEF6D8]', text: 'text-[#5B4300]', border: 'border-[#FADC59]/30', dot: 'bg-[#FADC59]' },
-  stopped: { label: 'Stopped', bg: 'bg-[#FDECEC]', text: 'text-[#B91C1C]', border: 'border-[#B91C1C]/20', dot: 'bg-[#B91C1C]' },
-  completed: { label: 'Completed', bg: 'bg-[#E8F0FE]', text: 'text-[#2563EB]', border: 'border-[#2563EB]/20', dot: 'bg-[#2563EB]' },
-  // Engagement pipeline statuses (reused via type="project")
-  active: { label: 'Active', bg: 'bg-[#E8F7EE]', text: 'text-[#16A34A]', border: 'border-[#16A34A]/20', dot: 'bg-[#16A34A]' },
-  lost: { label: 'Lost', bg: 'bg-[#EEF1F5]', text: 'text-[#64748B]', border: 'border-[#E6E8EE]', dot: 'bg-[#64748B]' },
-  maintenance: { label: 'AMC', bg: 'bg-[#FEF6D8]', text: 'text-[#5B4300]', border: 'border-[#FADC59]/30', dot: 'bg-[#FADC59]' },
+  lead: { label: 'Not started', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-muted' },
+  running: { label: 'Running', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
+  on_hold: { label: 'On Hold', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
+  stopped: { label: 'Stopped', bg: 'bg-danger-tint', text: 'text-danger', border: 'border-danger/20', dot: 'bg-danger' },
+  completed: { label: 'Completed', bg: 'bg-info-tint', text: 'text-info', border: 'border-info/20', dot: 'bg-info' },
+  active: { label: 'Active', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
+  lost: { label: 'Lost', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-muted' },
+  maintenance: { label: 'AMC', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
 };
 
 const INVOICE_STATUS: Record<string, BadgeConfig> = {
-  draft: { label: 'Draft', bg: 'bg-[#EEF1F5]', text: 'text-[#64748B]', border: 'border-[#E6E8EE]', dot: 'bg-[#64748B]' },
-  sent: { label: 'Sent', bg: 'bg-[#E8F0FE]', text: 'text-[#2563EB]', border: 'border-[#2563EB]/20', dot: 'bg-[#2563EB]' },
-  paid: { label: 'Paid', bg: 'bg-[#E8F7EE]', text: 'text-[#16A34A]', border: 'border-[#16A34A]/20', dot: 'bg-[#16A34A]' },
-  overdue: { label: 'Overdue', bg: 'bg-[#FDECEC]', text: 'text-[#B91C1C]', border: 'border-[#B91C1C]/20', dot: 'bg-[#B91C1C]' },
+  draft: { label: 'Draft', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-muted' },
+  sent: { label: 'Sent', bg: 'bg-info-tint', text: 'text-info', border: 'border-info/20', dot: 'bg-info' },
+  paid: { label: 'Paid', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
+  overdue: { label: 'Overdue', bg: 'bg-danger-tint', text: 'text-danger', border: 'border-danger/20', dot: 'bg-danger' },
   proof_pending: {
     label: 'Proof submitted',
-    bg: 'bg-[#FEF6D8]',
-    text: 'text-[#5B4300]',
-    border: 'border-[#FADC59]/30',
-    dot: 'bg-[#FADC59]',
+    bg: 'bg-brand-yellow-tint',
+    text: 'text-brand-text-on-yellow',
+    border: 'border-brand-yellow-400/30',
+    dot: 'bg-brand-yellow-400',
   },
-
-  cancelled: { label: 'Cancelled', bg: 'bg-[#EEF1F5]', text: 'text-[#64748B]', border: 'border-[#E6E8EE]', dot: 'bg-[#94A3B8]' },
-  void: { label: 'Void', bg: 'bg-[#EEF1F5]', text: 'text-[#64748B]', border: 'border-[#E6E8EE]', dot: 'bg-[#94A3B8]' },
-  credit_note: { label: 'Credit note', bg: 'bg-[#FEF6D8]', text: 'text-[#5B4300]', border: 'border-[#FADC59]/30', dot: 'bg-[#FADC59]' },
+  cancelled: { label: 'Cancelled', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-subtle' },
+  void: { label: 'Void', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-subtle' },
+  credit_note: { label: 'Credit note', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
 };
 
 const LEAD_STATUS: Record<string, BadgeConfig> = {
-  new: { label: 'New', bg: 'bg-[#E8F0FE]', text: 'text-[#2563EB]', border: 'border-[#2563EB]/20', dot: 'bg-[#2563EB]' },
-  contacted: { label: 'Contacted', bg: 'bg-[#FEF6D8]', text: 'text-[#5B4300]', border: 'border-[#FADC59]/30', dot: 'bg-[#FADC59]' },
-  proposal: { label: 'Proposal', bg: 'bg-[#F1EAFE]', text: 'text-[#7C3AED]', border: 'border-[#7C3AED]/20', dot: 'bg-[#7C3AED]' },
-  won: { label: 'Won', bg: 'bg-[#E8F7EE]', text: 'text-[#16A34A]', border: 'border-[#16A34A]/20', dot: 'bg-[#16A34A]' },
-  lost: { label: 'Lost', bg: 'bg-[#EEF1F5]', text: 'text-[#64748B]', border: 'border-[#E6E8EE]', dot: 'bg-[#64748B]' },
+  new: { label: 'New', bg: 'bg-info-tint', text: 'text-info', border: 'border-info/20', dot: 'bg-info' },
+  contacted: { label: 'Contacted', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
+  proposal: { label: 'Proposal', bg: 'bg-violet-tint', text: 'text-violet', border: 'border-violet/20', dot: 'bg-violet' },
+  won: { label: 'Won', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
+  lost: { label: 'Lost', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-muted' },
 };
 
 const MAINTENANCE_STATUS: Record<string, BadgeConfig> = {
-  active: { label: 'Active', bg: 'bg-[#E8F7EE]', text: 'text-[#16A34A]', border: 'border-[#16A34A]/20', dot: 'bg-[#16A34A]' },
-  paused: { label: 'Paused', bg: 'bg-[#FEF6D8]', text: 'text-[#5B4300]', border: 'border-[#FADC59]/30', dot: 'bg-[#FADC59]' },
+  active: { label: 'Active', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
+  paused: { label: 'Paused', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
 };
 
 export function StatusBadge({
@@ -78,15 +76,14 @@ export function StatusBadge({
 }: StatusBadgeProps) {
   const normStatus = status.toLowerCase().replace(/[\s-]/g, '_');
 
-  // Handle Email Delivery status
   if (type === 'email') {
     if (normStatus === 'sent') {
       return (
         <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#E8F7EE] text-[#16A34A] border border-[#16A34A]/20 ${className}`}
+          className={`inline-flex items-center gap-1 rounded-full border border-success/20 bg-success-tint px-2 py-0.5 text-xs font-semibold text-success ${className}`}
           title="Email delivered"
         >
-          <Check className="w-3 h-3 stroke-[2.5]" />
+          <Check className="h-3 w-3 stroke-[2.5]" aria-hidden />
           <span>Sent</span>
         </span>
       );
@@ -94,26 +91,25 @@ export function StatusBadge({
     if (normStatus === 'failed') {
       return (
         <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FDECEC] text-[#B91C1C] border border-[#B91C1C]/20 ${className}`}
+          className={`inline-flex items-center gap-1 rounded-full border border-danger/20 bg-danger-tint px-2 py-0.5 text-xs font-semibold text-danger ${className}`}
           title={errorTooltip || 'Delivery failed'}
         >
-          <AlertCircle className="w-3 h-3 stroke-[2.5]" />
+          <AlertCircle className="h-3 w-3 stroke-[2.5]" aria-hidden />
           <span>Failed</span>
         </span>
       );
     }
     return (
       <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EEF1F5] text-[#64748B] border border-[#E6E8EE] ${className}`}
+        className={`inline-flex items-center gap-1 rounded-full border border-border bg-neutral px-2 py-0.5 text-xs font-semibold text-muted ${className}`}
         title="Pending dispatch"
       >
-        <Clock className="w-3 h-3 stroke-[2.5]" />
+        <Clock className="h-3 w-3 stroke-[2.5]" aria-hidden />
         <span>Pending</span>
       </span>
     );
   }
 
-  // Lookup map
   let config: BadgeConfig | undefined;
   if (type === 'project') config = PROJECT_STATUS[normStatus];
   else if (type === 'invoice') config = INVOICE_STATUS[normStatus];
@@ -123,24 +119,24 @@ export function StatusBadge({
   if (!config) {
     config = {
       label: status.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-      bg: 'bg-[#EEF1F5]',
-      text: 'text-[#64748B]',
-      border: 'border-[#E6E8EE]',
-      dot: 'bg-[#64748B]',
+      bg: 'bg-neutral',
+      text: 'text-muted',
+      border: 'border-border',
+      dot: 'bg-muted',
     };
   }
 
   return (
     <div className={`inline-flex items-center gap-1.5 ${className}`}>
       <span
-        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${config.bg} ${config.text} ${config.border}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${config.bg} ${config.text} ${config.border}`}
       >
-        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${config.dot}`} />
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${config.dot}`} aria-hidden />
         <span>{config.label}</span>
       </span>
 
       {isLateFee && (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#F1EAFE] text-[#7C3AED] border border-[#7C3AED]/20 uppercase">
+        <span className="inline-flex items-center rounded border border-violet/20 bg-violet-tint px-1.5 py-0.5 text-[10px] font-bold uppercase text-violet">
           Late fee
         </span>
       )}

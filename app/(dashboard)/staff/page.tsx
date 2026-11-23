@@ -832,7 +832,7 @@ export default function StaffAdminPage() {
                 />
               </FormField>
             </div>
-            <p className="text-xs text-[#94A3B8] -mt-1">
+            <p className="text-xs text-subtle -mt-1">
               Hourly = monthly ÷ {HOURS_PER_MONTH}. Leave: 1 day = {WORK_HOURS_PER_DAY}h, half day ={' '}
               {WORK_HOURS_PER_DAY / 2}h.
             </p>
@@ -863,13 +863,13 @@ export default function StaffAdminPage() {
 
             {privileged && (
               <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
-                <p className="text-sm font-medium text-[#0F172A]">Documents</p>
+                <p className="text-sm font-medium text-text">Documents</p>
                 <ul className="space-y-1">
                   {docs.map((d) => (
                     <li key={d.id}>
                       <button
                         type="button"
-                        className="text-sm text-[#E32B2B]"
+                        className="text-sm text-brand-red-500"
                         onClick={() =>
                           staffApi.openDocument(d.id).catch(() => toast.error('Open failed'))
                         }
@@ -993,17 +993,17 @@ export default function StaffAdminPage() {
             />
           </FormField>
           {payPreview && (
-            <div className="rounded-[10px] border border-[#E6E8EE] bg-[#F8FAFC] px-3 py-2.5 text-sm space-y-1">
+            <div className="rounded-[10px] border border-border bg-[#F8FAFC] px-3 py-2.5 text-sm space-y-1">
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">Monthly salary</span>
+                <span className="text-muted">Monthly salary</span>
                 <span className="font-medium">{formatINR(payPreview.monthly_gross_paise)}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">Hourly rate</span>
+                <span className="text-muted">Hourly rate</span>
                 <span className="font-medium">{formatINR(payPreview.hourly_rate_paise)}/hr</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#64748B]">Unpaid leave</span>
+                <span className="text-muted">Unpaid leave</span>
                 <span className="font-medium">
                   {Number.isInteger(payPreview.unpaid_hours)
                     ? payPreview.unpaid_hours
@@ -1012,8 +1012,8 @@ export default function StaffAdminPage() {
                 </span>
               </div>
               <div className="flex justify-between gap-2 border-t border-[#E2E8F0] pt-1.5">
-                <span className="text-[#64748B]">Est. net</span>
-                <span className="font-semibold text-[#0F172A]">{formatINR(payNetPaise)}</span>
+                <span className="text-muted">Est. net</span>
+                <span className="font-semibold text-text">{formatINR(payNetPaise)}</span>
               </div>
             </div>
           )}
@@ -1033,7 +1033,7 @@ export default function StaffAdminPage() {
               rows={2}
             />
           </FormField>
-          <p className="text-xs text-[#94A3B8]">
+          <p className="text-xs text-subtle">
             Gross = monthly salary. Unpaid leave hours × hourly rate are deducted automatically.
             Extra deductions are added on top. No PF / ESI / tax.
           </p>

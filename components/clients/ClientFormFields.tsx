@@ -18,7 +18,7 @@ export function ClientFormFields({ value, onChange }: ClientFormFieldsProps) {
   return (
     <div className="space-y-5">
       <div className="space-y-3">
-        <p className="text-[11px] font-bold tracking-wider uppercase text-[#64748B]">Company</p>
+        <p className="text-[11px] font-bold tracking-wider uppercase text-muted">Company</p>
         <FormField label="Company / client name" required>
           <Input required placeholder="Aster Retail Technologies" value={value.name} onChange={set('name')} />
         </FormField>
@@ -62,8 +62,8 @@ export function ClientFormFields({ value, onChange }: ClientFormFieldsProps) {
         </div>
       </div>
 
-      <div className="space-y-3 pt-1 border-t border-[#E6E8EE]">
-        <p className="text-[11px] font-bold tracking-wider uppercase text-[#64748B] pt-3">Contact person</p>
+      <div className="space-y-3 pt-1 border-t border-border">
+        <p className="text-[11px] font-bold tracking-wider uppercase text-muted pt-3">Contact person</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FormField label="Contact name">
             <Input placeholder="Priya Natarajan" value={value.primary_contact_name} onChange={set('primary_contact_name')} />

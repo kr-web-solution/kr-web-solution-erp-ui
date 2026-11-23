@@ -228,12 +228,12 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
         <div>
           <Link
             href={routes.expenses}
-            className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]"
+            className="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-text"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> All expenses
           </Link>
-          <h1 className="text-2xl font-semibold text-[#0F172A]">{meta.label}</h1>
-          <p className="mt-1 text-sm text-[#64748B]">
+          <h1 className="text-2xl font-semibold text-text">{meta.label}</h1>
+          <p className="mt-1 text-sm text-muted">
             {meta.hint} · {formatINR(sectionTotal)} total
           </p>
         </div>
@@ -262,23 +262,23 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
             {items.map((row) => (
               <li key={row.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-[#0F172A]">{row.title}</p>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="truncate font-medium text-text">{row.title}</p>
+                  <p className="text-xs text-muted">
                     {formatDate(row.expense_date)} · {categoryLabel(row.section, row.category)}
                     {row.vendor ? ` · ${row.vendor}` : ''}
                     {row.next_renewal_on ? ` · renews ${formatDate(row.next_renewal_on)}` : ''}
                   </p>
                   {row.note ? (
-                    <p className="mt-1 line-clamp-2 text-xs text-[#94A3B8]">{row.note}</p>
+                    <p className="mt-1 line-clamp-2 text-xs text-subtle">{row.note}</p>
                   ) : null}
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="font-semibold text-[#0F172A]">{formatINR(row.amount_paise)}</span>
+                  <span className="font-semibold text-text">{formatINR(row.amount_paise)}</span>
                   <div className="flex items-center gap-1">
                     {row.receipt_object_key ? (
                       <button
                         type="button"
-                        className="rounded p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                        className="rounded p-1 text-muted hover:bg-[#F1F5F9] hover:text-text"
                         title="Open receipt"
                         onClick={() =>
                           companyExpensesApi
@@ -293,7 +293,7 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
                     ) : null}
                     <button
                       type="button"
-                      className="rounded p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                      className="rounded p-1 text-muted hover:bg-[#F1F5F9] hover:text-text"
                       title="Edit"
                       onClick={() => openEdit(row)}
                     >
@@ -301,7 +301,7 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
                     </button>
                     <button
                       type="button"
-                      className="rounded p-1 text-[#64748B] hover:bg-red-50 hover:text-red-600"
+                      className="rounded p-1 text-muted hover:bg-red-50 hover:text-red-600"
                       title="Delete"
                       onClick={() => handleDelete(row)}
                     >
@@ -413,7 +413,7 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
               onChange={(e) => setForm({ ...form, receipt: e.target.files?.[0] || null })}
             />
             {editing?.receipt_original_filename && !form.receipt ? (
-              <p className="mt-1 text-xs text-[#64748B]">
+              <p className="mt-1 text-xs text-muted">
                 Current: {editing.receipt_original_filename}
               </p>
             ) : null}
