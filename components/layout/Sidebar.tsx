@@ -15,21 +15,57 @@ import {
   type NavSection,
 } from "@/lib/nav";
 import { routes } from "@/lib/routes";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 interface SidebarProps {
+  /** Optional override for tests; never default to a privileged role. */
   userRole?: UserRole;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
 }
 
+function resolveNavRole(
+  userRole: string | null | undefined,
+  propRole?: UserRole
+): UserRole | null {
+  if (userRole) return userRole as UserRole;
+  if (propRole) return propRole;
+  return null;
+}
+
+function SidebarNavPlaceholder({ collapsed }: { collapsed: boolean }) {
+  if (collapsed) {
+    return (
+      <div className="flex-1 overflow-hidden px-2 py-3 space-y-3" aria-busy="true" aria-label="Loading navigation">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="mx-auto h-10 w-10 rounded-xl" />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex-1 overflow-hidden py-3 px-1.5 space-y-4" aria-busy="true" aria-label="Loading navigation">
+      {Array.from({ length: 3 }).map((_, section) => (
+        <div key={section} className="space-y-1">
+          <Skeleton className="mx-2 mb-1 h-3 w-14" />
+          {Array.from({ length: 3 }).map((__, item) => (
+            <Skeleton key={item} className="h-9 w-full rounded-lg" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Sidebar({
-  userRole = "founder_ceo",
+  userRole,
   collapsed: controlledCollapsed,
   onToggleCollapse,
 }: SidebarProps) {
   const pathname = usePathname();
-  const { user } = useAuth();
-  const effectiveRole = (user?.role as UserRole) || userRole;
+  const { user, isLoading } = useAuth();
+  const effectiveRole = resolveNavRole(user?.role, userRole);
   const [internalCollapsed, setInternalCollapsed] = useState(false);
 
   useEffect(() => {
@@ -47,17 +83,22 @@ export function Sidebar({
     onToggleCollapse?.();
   };
 
-  const visibleSections = NAV_SECTIONS.map((section) => ({
-    ...section,
-    items: section.items.filter((item) => item.roles.includes(effectiveRole)),
-  })).filter((section) => section.items.length > 0);
+  // Loading → neutral placeholder. No role (unauth/error) → empty (no privileged flash).
+  const showPlaceholder = isLoading;
+  const visibleSections = effectiveRole
+    ? NAV_SECTIONS.map((section) => ({
+        ...section,
+        items: section.items.filter((item) => item.roles.includes(effectiveRole)),
+      })).filter((section) => section.items.length > 0)
+    : [];
 
   if (isCollapsed) {
     return (
       <CollapsedRail
-        sections={visibleSections}
+        sections={showPlaceholder ? [] : visibleSections}
         pathname={pathname}
         onExpand={toggleCollapse}
+        showPlaceholder={showPlaceholder}
       />
     );
   }
@@ -92,26 +133,30 @@ export function Sidebar({
         </button>
       </div>
 
-      {/* Red + blue: full-width items flush to the right edge */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-1.5 space-y-4">
-        {visibleSections.map((section) => (
-          <div key={section.id} className="space-y-1">
-            <div className="px-2 pb-1 text-[11px] font-bold tracking-wider text-subtle uppercase">
-              {section.title}
-            </div>
-            <nav className="space-y-0.5" aria-label={section.title}>
-              {section.items.map((item) => (
-                <SidebarNavItem
-                  key={item.href}
-                  item={item}
-                  pathname={pathname}
-                  role={effectiveRole}
-                />
-              ))}
-            </nav>
-          </div>
-        ))}
-      </div>
+      {showPlaceholder ? (
+        <SidebarNavPlaceholder collapsed={false} />
+      ) : (
+        <div className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-1.5 space-y-4">
+          {effectiveRole &&
+            visibleSections.map((section) => (
+              <div key={section.id} className="space-y-1">
+                <div className="px-2 pb-1 text-[11px] font-bold tracking-wider text-subtle uppercase">
+                  {section.title}
+                </div>
+                <nav className="space-y-0.5" aria-label={section.title}>
+                  {section.items.map((item) => (
+                    <SidebarNavItem
+                      key={item.href}
+                      item={item}
+                      pathname={pathname}
+                      role={effectiveRole}
+                    />
+                  ))}
+                </nav>
+              </div>
+            ))}
+        </div>
+      )}
     </aside>
   );
 }
@@ -121,10 +166,12 @@ function CollapsedRail({
   sections,
   pathname,
   onExpand,
+  showPlaceholder = false,
 }: {
   sections: NavSection[];
   pathname: string;
   onExpand: () => void;
+  showPlaceholder?: boolean;
 }) {
   return (
     <aside
@@ -146,53 +193,57 @@ function CollapsedRail({
         </Link>
       </div>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3 space-y-3">
-        {sections.map((section, sectionIndex) => (
-          <div key={section.id} className="space-y-1">
-            {sectionIndex > 0 && (
-              <div className="mx-auto my-1 h-px w-6 bg-border" aria-hidden />
-            )}
-            <nav
-              className="flex flex-col items-center gap-1"
-              aria-label={section.title}
-            >
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  isNavItemActive(pathname, item) ||
-                  isNavItemOrChildActive(pathname, item);
-                const label = labelForNavItem(item);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={label}
-                    aria-label={label}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
-                      active
-                        ? "bg-brand-red-tint text-brand-red-500"
-                        : "text-muted hover:text-text hover:bg-bg"
-                    }`}
-                  >
-                    {active && (
-                      <span
-                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-red-500"
+      {showPlaceholder ? (
+        <SidebarNavPlaceholder collapsed />
+      ) : (
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3 space-y-3">
+          {sections.map((section, sectionIndex) => (
+            <div key={section.id} className="space-y-1">
+              {sectionIndex > 0 && (
+                <div className="mx-auto my-1 h-px w-6 bg-border" aria-hidden />
+              )}
+              <nav
+                className="flex flex-col items-center gap-1"
+                aria-label={section.title}
+              >
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    isNavItemActive(pathname, item) ||
+                    isNavItemOrChildActive(pathname, item);
+                  const label = labelForNavItem(item);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      title={label}
+                      aria-label={label}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+                        active
+                          ? "bg-brand-red-tint text-brand-red-500"
+                          : "text-muted hover:text-text hover:bg-bg"
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-red-500"
+                          aria-hidden
+                        />
+                      )}
+                      <Icon
+                        size={18}
+                        strokeWidth={active ? 2.2 : 1.8}
                         aria-hidden
                       />
-                    )}
-                    <Icon
-                      size={18}
-                      strokeWidth={active ? 2.2 : 1.8}
-                      aria-hidden
-                    />
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        ))}
-      </div>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="shrink-0 border-t border-border p-2">
         <button

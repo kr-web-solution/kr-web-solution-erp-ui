@@ -16,19 +16,30 @@ import {
 } from '@/lib/nav';
 import { routes } from '@/lib/routes';
 import { Avatar } from '@/components/ui/Avatar';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 const ANIMATION_MS = 280;
 
 interface MobileNavProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Optional override for tests; never default to a privileged role. */
   userRole?: UserRole;
 }
 
-export function MobileNav({ isOpen, onClose, userRole = 'founder_ceo' }: MobileNavProps) {
+function resolveNavRole(
+  userRole: string | null | undefined,
+  propRole?: UserRole
+): UserRole | null {
+  if (userRole) return userRole as UserRole;
+  if (propRole) return propRole;
+  return null;
+}
+
+export function MobileNav({ isOpen, onClose, userRole }: MobileNavProps) {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
-  const effectiveRole = (user?.role as UserRole) || userRole;
+  const { user, logout, isLoading } = useAuth();
+  const effectiveRole = resolveNavRole(user?.role, userRole);
   const prevPathname = useRef(pathname);
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -125,60 +136,88 @@ export function MobileNav({ isOpen, onClose, userRole = 'founder_ceo' }: MobileN
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-3">
-          {NAV_SECTIONS.map((section) => {
-            const visibleItems = section.items.filter((item) =>
-              item.roles.includes(effectiveRole)
-            );
-            if (visibleItems.length === 0) return null;
-
-            return (
-              <div key={section.id} className="space-y-1">
-                <div className="px-2.5 pb-1 text-xs font-bold tracking-wider text-subtle uppercase">
-                  {section.title}
-                </div>
-                <nav className="space-y-0.5" aria-label={section.title}>
-                  {visibleItems.map((item) => (
-                    <MobileNavItem
-                      key={item.href}
-                      item={item}
-                      pathname={pathname}
-                      role={effectiveRole}
-                      onClose={onClose}
-                    />
+          {isLoading ? (
+            <div className="space-y-4" aria-busy="true" aria-label="Loading navigation">
+              {Array.from({ length: 3 }).map((_, section) => (
+                <div key={section} className="space-y-1">
+                  <Skeleton className="mx-2.5 mb-1 h-3 w-16" />
+                  {Array.from({ length: 3 }).map((__, item) => (
+                    <Skeleton key={item} className="h-10 w-full rounded-lg" />
                   ))}
-                </nav>
-              </div>
-            );
-          })}
+                </div>
+              ))}
+            </div>
+          ) : (
+            effectiveRole &&
+            NAV_SECTIONS.map((section) => {
+              const visibleItems = section.items.filter((item) =>
+                item.roles.includes(effectiveRole)
+              );
+              if (visibleItems.length === 0) return null;
+
+              return (
+                <div key={section.id} className="space-y-1">
+                  <div className="px-2.5 pb-1 text-xs font-bold tracking-wider text-subtle uppercase">
+                    {section.title}
+                  </div>
+                  <nav className="space-y-0.5" aria-label={section.title}>
+                    {visibleItems.map((item) => (
+                      <MobileNavItem
+                        key={item.href}
+                        item={item}
+                        pathname={pathname}
+                        role={effectiveRole}
+                        onClose={onClose}
+                      />
+                    ))}
+                  </nav>
+                </div>
+              );
+            })
+          )}
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border p-3">
-          <Link
-            href={routes.profile}
-            className="flex min-w-0 items-center gap-2.5"
-            onClick={onClose}
-          >
-            <Avatar name={user?.full_name || 'KR'} size="sm" />
-            <div className="truncate">
-              <span className="block truncate text-xs font-bold text-text">
-                {user?.full_name}
-              </span>
-              <span className="block text-[10px] font-bold text-brand-red-500 uppercase">
-                {effectiveRole.replace('_', ' ')}
-              </span>
+          {isLoading ? (
+            <div className="flex min-w-0 flex-1 items-center gap-2.5" aria-busy="true">
+              <Skeleton className="h-8 w-8 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-2.5 w-16" />
+              </div>
             </div>
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              logout();
-            }}
-            className="cursor-pointer rounded-lg p-1.5 text-muted hover:bg-brand-red-tint hover:text-brand-red-500"
-            title="Logout"
-          >
-            <LogoutIcon size={16} aria-hidden />
-          </button>
+          ) : (
+            <>
+              <Link
+                href={routes.profile}
+                className="flex min-w-0 items-center gap-2.5"
+                onClick={onClose}
+              >
+                <Avatar name={user?.full_name || 'KR'} size="sm" />
+                <div className="truncate">
+                  <span className="block truncate text-xs font-bold text-text">
+                    {user?.full_name}
+                  </span>
+                  {effectiveRole && (
+                    <span className="block text-[10px] font-bold text-brand-red-500 uppercase">
+                      {effectiveRole.replace('_', ' ')}
+                    </span>
+                  )}
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  logout();
+                }}
+                className="cursor-pointer rounded-lg p-1.5 text-muted hover:bg-brand-red-tint hover:text-brand-red-500"
+                title="Logout"
+              >
+                <LogoutIcon size={16} aria-hidden />
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

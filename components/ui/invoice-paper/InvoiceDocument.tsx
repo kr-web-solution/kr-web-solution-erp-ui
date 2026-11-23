@@ -220,11 +220,15 @@ export function InvoiceDocument({
       <div
         className="relative z-[1] flex w-full flex-col"
         style={{
-          padding: `${padY} ${padX}`,
-          boxSizing: "border-box",
+          // Longhands only — shorthand `padding` + `paddingBottom` was wiping
+          // padX/padY in the multi-page stage (empty padding-top/left/right).
+          paddingTop: padY,
+          paddingRight: padX,
+          paddingLeft: padX,
           paddingBottom: useExternalChrome
             ? "calc(12px * var(--inv-scale, 1))"
             : `calc(${layout.footerBandPx}px + 16px)`,
+          boxSizing: "border-box",
         }}
       >
         <div className="flex w-full flex-col">
@@ -853,14 +857,20 @@ export function InvoiceDocument({
                     </span>
                   </p>
                   {(payments || []).map((p, i) => {
+                    const ref = (p.reference || "").trim();
+                    const note = (p.note || "").trim();
+                    // Avoid duplicating UTR when note already embeds the reference
+                    const refOrNote =
+                      ref && note && note.includes(ref)
+                        ? note
+                        : [ref ? `UTR/Ref: ${ref}` : null, note || null].filter(Boolean);
                     const bits = [
                       p.paid_at ? formatDate(p.paid_at) : null,
                       p.method
                         ? p.method.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
                         : null,
                       formatRupees(p.amount_paise || 0),
-                      p.reference ? `UTR/Ref: ${p.reference}` : null,
-                      (p.note || "").trim() || null,
+                      ...(Array.isArray(refOrNote) ? refOrNote : [refOrNote]),
                     ].filter(Boolean);
                     return (
                       <p

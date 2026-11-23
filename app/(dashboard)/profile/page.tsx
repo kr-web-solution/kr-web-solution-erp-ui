@@ -76,6 +76,10 @@ export default function ProfilePage() {
     e.preventDefault();
     setPasswordError(null);
 
+    if (!currentPassword.trim()) {
+      setPasswordError('Current password is required.');
+      return;
+    }
     if (!hasMinLength || !hasNumber || !hasUppercase) {
       setPasswordError('Password does not satisfy security requirements.');
       return;
@@ -89,7 +93,7 @@ export default function ProfilePage() {
     try {
       await authApi.updateMe({
         password: newPassword,
-        current_password: currentPassword || undefined,
+        current_password: currentPassword,
       });
       toast.success('Password changed successfully');
       setCurrentPassword('');
@@ -189,12 +193,26 @@ export default function ProfilePage() {
           </div>
         )}
 
-        <form onSubmit={handleUpdatePassword} className="space-y-4">
+        <form onSubmit={handleUpdatePassword} className="space-y-4" autoComplete="off">
+          <FormField label="Current Password" required>
+            <Input
+              type={showPassword ? 'text' : 'password'}
+              required
+              name="current_password"
+              autoComplete="current-password"
+              placeholder="Enter current password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
+          </FormField>
+
           <FormField label="New Password" required>
             <div className="relative">
               <Input
                 type={showPassword ? 'text' : 'password'}
                 required
+                name="new_password"
+                autoComplete="new-password"
                 placeholder="Enter new password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -228,6 +246,8 @@ export default function ProfilePage() {
             <Input
               type={showPassword ? 'text' : 'password'}
               required
+              name="confirm_password"
+              autoComplete="new-password"
               placeholder="Confirm new password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -287,7 +307,13 @@ export default function ProfilePage() {
               variant="primary"
               size="sm"
               isLoading={isUpdatingPassword}
-              disabled={!hasMinLength || !hasNumber || !hasUppercase || !passwordsMatch}
+              disabled={
+                !currentPassword.trim() ||
+                !hasMinLength ||
+                !hasNumber ||
+                !hasUppercase ||
+                !passwordsMatch
+              }
             >
               Update Password
             </Button>
