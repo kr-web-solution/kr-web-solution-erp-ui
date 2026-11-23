@@ -136,12 +136,12 @@ export default function SettingsCompanyPage() {
   const fetchSettingsData = async () => {
     setIsLoading(true);
     try {
-      const [st, uList, tList, cList, lList, auditRows] = await Promise.all([
+      const [st, uList, tList, cOpts, lOpts, auditRows] = await Promise.all([
         settingsApi.get(),
         usersApi.list(),
         settingsApi.listTemplates(),
-        clientsApi.list(),
-        leadsApi.list(),
+        clientsApi.options({ limit: 100 }),
+        leadsApi.options({ limit: 100 }),
         auditLogsApi
           .list({ entity_type: 'settings', entity_id: 'default', limit: 25 })
           .catch(() => [] as AuditLogEntry[]),
@@ -171,8 +171,19 @@ export default function SettingsCompanyPage() {
         setTemplateSubject(tList[0].subject);
         setTemplateBody(tList[0].body);
       }
-      setClientsList(cList);
-      setLeadsList(lList);
+      setClientsList(
+        cOpts.items.map((o) => ({ id: o.id, name: o.label } as Client))
+      );
+      setLeadsList(
+        lOpts.items.map((o) => {
+          const [name, company] = o.label.split(' — ');
+          return {
+            id: o.id,
+            name: name || o.label,
+            company: company || '',
+          } as Lead;
+        })
+      );
       setHasUnsavedChanges(false);
     } catch (err: any) {
       toast.error(err?.message || 'Failed to load system settings.');

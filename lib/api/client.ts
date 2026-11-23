@@ -38,6 +38,55 @@ import {
   StaffProfile,
   WorkTask,
 } from '../types';
+import type {
+  ListQueryParams,
+  OptionsResponse,
+  PaginatedResponse,
+} from '../types/common.types';
+
+export type { ListQueryParams, OptionsResponse, PaginatedResponse };
+export type { PaginationMeta, OptionItem } from '../types/common.types';
+
+export type InvoiceListParams = ListQueryParams & {
+  status?: string;
+  type?: string;
+  client_id?: string;
+  project_id?: string;
+  include_counts?: boolean;
+};
+
+export type InvoiceMoneyTotals = {
+  billed_paise: number;
+  paid_paise: number;
+  unpaid_paise: number;
+};
+
+export type InvoiceListResponse = PaginatedResponse<Invoice> & {
+  status_counts?: Record<string, number>;
+  money_totals?: InvoiceMoneyTotals;
+};
+
+export type ClientListParams = ListQueryParams;
+
+export type LeadListParams = ListQueryParams & {
+  status?: string;
+  include_counts?: boolean;
+};
+
+export type LeadListResponse = PaginatedResponse<Lead> & {
+  status_counts?: Record<string, number>;
+};
+
+function buildListQuery(params?: Record<string, string | number | boolean | undefined | null>) {
+  const qs = new URLSearchParams();
+  if (!params) return '';
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '') return;
+    qs.set(key, String(value));
+  });
+  const s = qs.toString();
+  return s ? `?${s}` : '';
+}
 
 export const getApiBaseUrl = (): string => {
   // Same-origin (empty) = browser calls /api/... ; app/api/[...path] proxies to API_INTERNAL_URL.
@@ -377,8 +426,26 @@ export const dashboardApi = {
 };
 
 export const clientsApi = {
-  list: () =>
-    apiClient<Client[]>('/api/v1/clients', { cache: 'no-store' }),
+  list: (params?: ClientListParams) =>
+    apiClient<PaginatedResponse<Client>>(
+      `/api/v1/clients${buildListQuery({
+        page: params?.page,
+        page_size: params?.page_size,
+        search: params?.search,
+        sort_by: params?.sort_by,
+        sort_order: params?.sort_order,
+      })}`,
+      { cache: 'no-store' }
+    ),
+
+  options: (params?: { search?: string; limit?: number }) =>
+    apiClient<OptionsResponse>(
+      `/api/v1/clients/options${buildListQuery({
+        search: params?.search,
+        limit: params?.limit,
+      })}`,
+      { cache: 'no-store' }
+    ),
 
   get: (id: string) =>
     apiClient<Client>(`/api/v1/clients/${id}`, { cache: 'no-store' }),
@@ -408,13 +475,37 @@ export const clientsApi = {
 };
 
 export const leadsApi = {
-  list: (status?: string, search?: string) => {
-    const params = new URLSearchParams();
-    if (status && status !== 'all') params.set('status', status);
-    if (search) params.set('search', search);
-    const query = params.toString() ? `?${params.toString()}` : '';
-    return apiClient<Lead[]>(`/api/v1/leads${query}`, { cache: 'no-store' });
+  list: (params?: LeadListParams | string, search?: string) => {
+    // Back-compat: list(status?, search?) used by older callers
+    const normalized: LeadListParams =
+      typeof params === 'string' || params === undefined
+        ? { status: params, search }
+        : params;
+    return apiClient<LeadListResponse>(
+      `/api/v1/leads${buildListQuery({
+        status:
+          normalized.status && normalized.status !== 'all'
+            ? normalized.status
+            : undefined,
+        search: normalized.search,
+        page: normalized.page,
+        page_size: normalized.page_size,
+        sort_by: normalized.sort_by,
+        sort_order: normalized.sort_order,
+        include_counts: normalized.include_counts,
+      })}`,
+      { cache: 'no-store' }
+    );
   },
+
+  options: (params?: { search?: string; limit?: number }) =>
+    apiClient<OptionsResponse>(
+      `/api/v1/leads/options${buildListQuery({
+        search: params?.search,
+        limit: params?.limit,
+      })}`,
+      { cache: 'no-store' }
+    ),
 
   get: (id: string) =>
     apiClient<Lead>(`/api/v1/leads/${id}`, { cache: 'no-store' }),
@@ -753,13 +844,48 @@ export const projectsApi = {
 };
 
 export const invoicesApi = {
-  list: (status?: string, type?: string) => {
-    const params = new URLSearchParams();
-    if (status && status !== 'all') params.set('status', status);
-    if (type && type !== 'all') params.set('type', type);
-    const query = params.toString() ? `?${params.toString()}` : '';
-    return apiClient<Invoice[]>(`/api/v1/invoices${query}`, { cache: 'no-store' });
+  list: (params?: InvoiceListParams | string, type?: string) => {
+    // Back-compat: list(status?, type?)
+    const normalized: InvoiceListParams =
+      typeof params === 'string' || params === undefined
+        ? { status: params, type }
+        : params;
+    return apiClient<InvoiceListResponse>(
+      `/api/v1/invoices${buildListQuery({
+        status:
+          normalized.status && normalized.status !== 'all'
+            ? normalized.status
+            : undefined,
+        type:
+          normalized.type && normalized.type !== 'all' ? normalized.type : undefined,
+        page: normalized.page,
+        page_size: normalized.page_size,
+        search: normalized.search,
+        sort_by: normalized.sort_by,
+        sort_order: normalized.sort_order,
+        client_id: normalized.client_id,
+        project_id: normalized.project_id,
+        include_counts: normalized.include_counts,
+      })}`,
+      { cache: 'no-store' }
+    );
   },
+
+  options: (params?: {
+    search?: string;
+    limit?: number;
+    client_id?: string;
+    project_id?: string;
+  }) =>
+    apiClient<OptionsResponse>(
+      `/api/v1/invoices/options${buildListQuery({
+        search: params?.search,
+        limit: params?.limit,
+        client_id: params?.client_id,
+        project_id: params?.project_id,
+      })}`,
+      { cache: 'no-store' }
+    ),
 
   get: (id: string) =>
     apiClient<Invoice>(`/api/v1/invoices/${id}`, { cache: 'no-store' }),

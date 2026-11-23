@@ -125,7 +125,10 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     // Preload clients for filters
-    clientsApi.list().then(setClients).catch(() => {});
+    clientsApi
+      .options({ limit: 100 })
+      .then((res) => setClients(res.items.map((o) => ({ id: o.id, name: o.label } as Client))))
+      .catch(() => {});
   }, []);
 
   const openNewProjectModal = async () => {
@@ -150,11 +153,15 @@ export default function ProjectsPage() {
       ends_on: '',
     });
     try {
-      const [cList, uList] = await Promise.all([clientsApi.list(), usersApi.list()]);
-      setClients(cList);
+      const [cOpts, uList] = await Promise.all([
+        clientsApi.options({ limit: 100 }),
+        usersApi.list(),
+      ]);
+      const mapped = cOpts.items.map((o) => ({ id: o.id, name: o.label } as Client));
+      setClients(mapped);
       setWorkers(uList.filter((u) => u.role === 'worker' && u.is_active));
-      if (cList.length > 0) {
-        setFormData((prev) => ({ ...prev, client_ids: [cList[0].id] }));
+      if (mapped.length > 0) {
+        setFormData((prev) => ({ ...prev, client_ids: [mapped[0].id] }));
       }
     } catch (err: any) {
       setModalError('Failed to load clients or workers.');

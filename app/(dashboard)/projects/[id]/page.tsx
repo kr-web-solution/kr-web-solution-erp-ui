@@ -231,8 +231,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
       // Fetch linked invoices if not worker
       if (user?.role !== 'worker') {
-        const allInvoices = await invoicesApi.list();
-        setInvoices(allInvoices.filter((inv) => inv.project_id === projectId));
+        const invRes = await invoicesApi.list({
+          project_id: projectId,
+          page_size: 100,
+        });
+        setInvoices(invRes.items);
       }
     } catch (err: any) {
       setError(err?.message || 'Failed to load project details.');
@@ -249,8 +252,8 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     setShowAddClient(true);
     setAddClientId('');
     try {
-      const list = await clientsApi.list();
-      setAllClients(list);
+      const opts = await clientsApi.options({ limit: 100 });
+      setAllClients(opts.items.map((o) => ({ id: o.id, name: o.label } as Client)));
     } catch {
       toast.error('Failed to load clients');
     }
@@ -278,8 +281,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     setEditError(null);
     setIsEditOpen(true);
     try {
-      const [cList, uList] = await Promise.all([clientsApi.list(), usersApi.list()]);
-      setAllClients(cList);
+      const [cOpts, uList] = await Promise.all([
+        clientsApi.options({ limit: 100 }),
+        usersApi.list(),
+      ]);
+      setAllClients(cOpts.items.map((o) => ({ id: o.id, name: o.label } as Client)));
       const assigned = new Set((project.workers || []).map((w) => w.id));
       const workers = uList.filter(
         (u) => (u.role === 'worker' && u.is_active) || assigned.has(u.id)

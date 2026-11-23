@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { leadsApi } from '@/lib/api/client';
 import { Lead, LeadStatus } from '@/lib/types';
+import type { PaginationMeta } from '@/lib/types/common.types';
 import {
   Users,
   Plus,
@@ -32,15 +33,31 @@ import { Textarea } from '@/components/ui/Textarea';
 import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
+
+const EMPTY_LEAD_COUNTS: Record<string, number> = {
+  all: 0,
+  new: 0,
+  contacted: 0,
+  proposal: 0,
+  won: 0,
+  lost: 0,
+};
 
 export default function LeadsListPage() {
   const router = useRouter();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [selectedTab, setSelectedTab] = useState('all');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortBy, setSortBy] = useState<string | null>('created_at');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
+  const [statusCounts, setStatusCounts] =
+    useState<Record<string, number>>(EMPTY_LEAD_COUNTS);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,25 +78,43 @@ export default function LeadsListPage() {
   // Delete Confirm Dialog State
   const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
 
-  const fetchLeads = async () => {
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [selectedTab, debouncedSearch, pageSize, sortBy, sortOrder]);
+
+  const fetchLeads = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await leadsApi.list(
-        selectedTab === 'all' ? undefined : selectedTab,
-        search.trim() || undefined
-      );
-      setLeads(data);
+      const data = await leadsApi.list({
+        status: selectedTab === 'all' ? undefined : selectedTab,
+        search: debouncedSearch || undefined,
+        page,
+        page_size: pageSize,
+        sort_by: sortBy || 'created_at',
+        sort_order: sortOrder,
+        include_counts: true,
+      });
+      setLeads(data.items);
+      setPagination(data.pagination);
+      if (data.status_counts) {
+        setStatusCounts({ ...EMPTY_LEAD_COUNTS, ...data.status_counts });
+      }
     } catch (err: any) {
       setError(err?.message || 'Failed to load leads pipeline.');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [selectedTab, debouncedSearch, page, pageSize, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchLeads();
-  }, [selectedTab]);
+  }, [fetchLeads]);
 
   const handleCreateLead = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,28 +162,8 @@ export default function LeadsListPage() {
     }
   };
 
-  // Funnel Counts
-  const tabCounts = useMemo(() => {
-    return {
-      all: leads.length,
-      new: leads.filter((l) => l.status === 'new').length,
-      contacted: leads.filter((l) => l.status === 'contacted').length,
-      proposal: leads.filter((l) => l.status === 'proposal').length,
-      won: leads.filter((l) => l.status === 'won').length,
-      lost: leads.filter((l) => l.status === 'lost').length,
-    };
-  }, [leads]);
-
-  const filteredLeads = useMemo(() => {
-    if (!search) return leads;
-    const term = search.toLowerCase();
-    return leads.filter(
-      (l) =>
-        l.name.toLowerCase().includes(term) ||
-        (l.company && l.company.toLowerCase().includes(term)) ||
-        (l.email && l.email.toLowerCase().includes(term))
-    );
-  }, [leads, search]);
+  const tabCounts = statusCounts;
+  const totalLeads = statusCounts.all || pagination?.total_items || 0;
 
   const columns: Column<Lead>[] = [
     {
@@ -254,7 +269,7 @@ export default function LeadsListPage() {
               CRM Lead Pipeline
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
-              {leads.length} Prospects
+              {totalLeads} Prospects
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
@@ -340,7 +355,8 @@ export default function LeadsListPage() {
           />
         </div>
         <div className="text-xs text-muted">
-          Showing <strong className="text-text">{filteredLeads.length}</strong> of {leads.length} leads
+          Showing <strong className="text-text">{leads.length}</strong> of{' '}
+          {pagination?.total_items ?? totalLeads} leads
         </div>
       </div>
 
@@ -359,11 +375,28 @@ export default function LeadsListPage() {
 
       {/* Table */}
       <DataTable
+        mode="remote"
         columns={columns}
-        data={filteredLeads}
+        data={leads}
         rowKey="id"
         isLoading={isLoading}
         emptyMessage="No prospects found in this pipeline stage."
+        page={pagination?.page ?? page}
+        pageSize={pageSize}
+        totalItems={pagination?.total_items ?? 0}
+        totalPages={pagination?.total_pages ?? 1}
+        sortKey={sortBy}
+        sortOrder={sortOrder}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+        onSortChange={(key, order) => {
+          setSortBy(key);
+          setSortOrder(order);
+          setPage(1);
+        }}
         onRowClick={(row: Lead) => router.push(`/leads/${row.id}`)}
       />
 

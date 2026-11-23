@@ -160,12 +160,15 @@ export function InvoiceEditor({
   useEffect(() => {
     async function load() {
       try {
-        const [cList, pList, st] = await Promise.all([
-          clientsApi.list(),
+        const [cOpts, pList, st] = await Promise.all([
+          clientsApi.options({ limit: 100 }),
           projectsApi.list(),
           settingsApi.get().catch(() => null),
         ]);
-        setClients(cList);
+        const mappedClients = cOpts.items.map(
+          (o) => ({ id: o.id, name: o.label } as Client)
+        );
+        setClients(mappedClients);
         setProjects(pList);
         if (st) setCompanySettings(st);
         const settingsGst = !!st?.gst_enabled;
@@ -212,8 +215,8 @@ export function InvoiceEditor({
           // New invoice: follow Settings GST button by default.
           setGstEnabled(settingsGst);
           setTaxRatePercent(defaultRate);
-          if (!initialClientId && cList.length > 0) {
-            setClientId(cList[0].id);
+          if (!initialClientId && mappedClients.length > 0) {
+            setClientId(mappedClients[0].id);
           }
         }
       } catch (err: any) {

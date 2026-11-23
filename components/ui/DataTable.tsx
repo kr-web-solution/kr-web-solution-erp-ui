@@ -23,6 +23,16 @@ export interface DataTableProps<T> {
   emptyMessage?: string;
   pageSize?: number;
   className?: string;
+  /** Client (default) slices locally; remote defers paging/sort to the parent. */
+  mode?: 'client' | 'remote';
+  page?: number;
+  totalItems?: number;
+  totalPages?: number;
+  sortKey?: string | null;
+  sortOrder?: 'asc' | 'desc';
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  onSortChange?: (sortKey: string | null, sortOrder: 'asc' | 'desc') => void;
 }
 
 export function DataTable<T extends Record<string, any>>({
@@ -34,59 +44,110 @@ export function DataTable<T extends Record<string, any>>({
   emptyMessage = 'No records found',
   pageSize: initialPageSize = 10,
   className = '',
+  mode = 'client',
+  page: controlledPage,
+  totalItems: controlledTotalItems,
+  totalPages: controlledTotalPages,
+  sortKey: controlledSortKey,
+  sortOrder: controlledSortOrder,
+  onPageChange,
+  onPageSizeChange,
+  onSortChange,
 }: DataTableProps<T>) {
+  const isRemote = mode === 'remote';
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
+  useEffect(() => {
+    if (!isRemote) setPageSize(initialPageSize);
+  }, [initialPageSize, isRemote]);
+
+  const activePage = isRemote ? controlledPage ?? 1 : currentPage;
+  const activePageSize = isRemote ? initialPageSize : pageSize;
+  const activeSortKey = isRemote ? controlledSortKey ?? null : sortKey;
+  const activeSortOrder = isRemote ? controlledSortOrder ?? 'asc' : sortOrder;
+
   const handleSort = (key: string) => {
-    if (sortKey === key) {
-      if (sortOrder === 'asc') {
-        setSortOrder('desc');
+    let nextKey: string | null = key;
+    let nextOrder: 'asc' | 'desc' = 'asc';
+    if (activeSortKey === key) {
+      if (activeSortOrder === 'asc') {
+        nextOrder = 'desc';
       } else {
-        setSortKey(null);
-        setSortOrder('asc');
+        nextKey = null;
+        nextOrder = 'asc';
       }
-    } else {
-      setSortKey(key);
-      setSortOrder('asc');
     }
+    if (isRemote) {
+      onSortChange?.(nextKey, nextOrder);
+      return;
+    }
+    setSortKey(nextKey);
+    setSortOrder(nextOrder);
   };
 
   const sortedData = useMemo(() => {
-    if (!sortKey) return data;
+    if (isRemote || !activeSortKey) return data;
     return [...data].sort((a, b) => {
-      const valA = a[sortKey];
-      const valB = b[sortKey];
+      const valA = a[activeSortKey];
+      const valB = b[activeSortKey];
       if (valA === valB) return 0;
       if (valA === null || valA === undefined) return 1;
       if (valB === null || valB === undefined) return -1;
       if (typeof valA === 'number' && typeof valB === 'number') {
-        return sortOrder === 'asc' ? valA - valB : valB - valA;
+        return activeSortOrder === 'asc' ? valA - valB : valB - valA;
       }
-      return sortOrder === 'asc'
+      return activeSortOrder === 'asc'
         ? String(valA).localeCompare(String(valB))
         : String(valB).localeCompare(String(valA));
     });
-  }, [data, sortKey, sortOrder]);
+  }, [data, activeSortKey, activeSortOrder, isRemote]);
 
-  const totalPages = Math.ceil(sortedData.length / pageSize) || 1;
+  const totalItems = isRemote
+    ? controlledTotalItems ?? data.length
+    : sortedData.length;
+  const totalPages = isRemote
+    ? controlledTotalPages ??
+      (Math.ceil(totalItems / activePageSize) || 1)
+    : Math.ceil(sortedData.length / activePageSize) || 1;
 
-  // Keep page in range when data shrinks (filter/delete)
   useEffect(() => {
+    if (isRemote) return;
     if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
+  }, [currentPage, totalPages, isRemote]);
 
   const paginatedData = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return sortedData.slice(start, start + pageSize);
-  }, [sortedData, currentPage, pageSize]);
+    if (isRemote) return data;
+    const start = (activePage - 1) * activePageSize;
+    return sortedData.slice(start, start + activePageSize);
+  }, [sortedData, activePage, activePageSize, isRemote, data]);
 
   const getRowId = (row: T): string => {
     if (typeof rowKey === 'function') return rowKey(row);
     return String(row[rowKey]);
   };
+
+  const goToPage = (next: number) => {
+    if (isRemote) {
+      onPageChange?.(next);
+      return;
+    }
+    setCurrentPage(next);
+  };
+
+  const changePageSize = (size: number) => {
+    if (isRemote) {
+      onPageSizeChange?.(size);
+      return;
+    }
+    setPageSize(size);
+    setCurrentPage(1);
+  };
+
+  const rangeStart = totalItems === 0 ? 0 : (activePage - 1) * activePageSize + 1;
+  const rangeEnd = Math.min(activePage * activePageSize, totalItems);
 
   return (
     <div
@@ -116,8 +177,8 @@ export function DataTable<T extends Record<string, any>>({
                         type="button"
                         onClick={() => handleSort(col.key)}
                         aria-sort={
-                          sortKey === col.key
-                            ? sortOrder === 'asc'
+                          activeSortKey === col.key
+                            ? activeSortOrder === 'asc'
                               ? 'ascending'
                               : 'descending'
                             : 'none'
@@ -125,8 +186,8 @@ export function DataTable<T extends Record<string, any>>({
                         className="inline-flex items-center gap-1.5 font-semibold transition-colors hover:text-text"
                       >
                         <span>{col.header}</span>
-                        {sortKey === col.key ? (
-                          sortOrder === 'asc' ? (
+                        {activeSortKey === col.key ? (
+                          activeSortOrder === 'asc' ? (
                             <ChevronUp className="h-3.5 w-3.5 text-brand-red-500" aria-hidden />
                           ) : (
                             <ChevronDown className="h-3.5 w-3.5 text-brand-red-500" aria-hidden />
@@ -204,16 +265,13 @@ export function DataTable<T extends Record<string, any>>({
         </table>
       </div>
 
-      {!isLoading && sortedData.length > 0 && (
+      {!isLoading && totalItems > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-3 py-3 text-xs text-muted sm:px-5 sm:py-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="hidden sm:inline">Rows per page:</span>
             <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setCurrentPage(1);
-              }}
+              value={activePageSize}
+              onChange={(e) => changePageSize(Number(e.target.value))}
               aria-label="Rows per page"
               className="rounded-[6px] border border-border bg-surface px-2 py-1 font-medium text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-500"
             >
@@ -221,32 +279,31 @@ export function DataTable<T extends Record<string, any>>({
               <option value={10}>10</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
+              <option value={100}>100</option>
             </select>
             <span className="hidden text-subtle sm:inline">|</span>
             <span>
-              {(currentPage - 1) * pageSize + 1}–
-              {Math.min(currentPage * pageSize, sortedData.length)} of{' '}
-              {sortedData.length}
+              {rangeStart}–{rangeEnd} of {totalItems}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              disabled={currentPage <= 1}
-              onClick={() => setCurrentPage((p) => p - 1)}
+              disabled={activePage <= 1}
+              onClick={() => goToPage(activePage - 1)}
               className="rounded-[8px] border border-border p-1.5 transition-colors hover:bg-bg disabled:opacity-40"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="px-2 font-semibold text-text">
-              Page {currentPage} of {totalPages}
+              Page {activePage} of {totalPages}
             </span>
             <button
               type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => setCurrentPage((p) => p + 1)}
+              disabled={activePage >= totalPages}
+              onClick={() => goToPage(activePage + 1)}
               className="rounded-[8px] border border-border p-1.5 transition-colors hover:bg-bg disabled:opacity-40"
               aria-label="Next page"
             >

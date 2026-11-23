@@ -89,10 +89,12 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
     setIsLoading(true);
     setError(null);
     try {
-      const [cData, pList, iList, nList] = await Promise.all([
+      const [cData, pList, iRes, nList] = await Promise.all([
         clientsApi.get(clientId),
         projectsApi.list(),
-        user?.role !== 'worker' ? invoicesApi.list() : Promise.resolve([]),
+        user?.role !== 'worker'
+          ? invoicesApi.list({ client_id: clientId, page_size: 100 })
+          : Promise.resolve({ items: [] as Invoice[] }),
         notesApi.list('client', clientId),
       ]);
 
@@ -105,7 +107,7 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
             (p.clients || []).some((c) => c.id === clientId)
         )
       );
-      setInvoices(iList.filter((inv) => inv.client_id === clientId));
+      setInvoices(iRes.items);
       setNotes(nList);
     } catch (err: any) {
       setError(err?.message || 'Failed to load client details.');

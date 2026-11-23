@@ -72,6 +72,8 @@ export interface Client {
   notes?: string | null;
   projects_count?: number;
   invoices_count?: number;
+  /** Outstanding sent/overdue balance in paise (list/detail from Stage 3). */
+  outstanding_paise?: number;
   created_at: string;
   updated_at: string;
 }

@@ -1,27 +1,22 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { clientsApi, invoicesApi } from '@/lib/api/client';
-import { Client, Invoice, emptyClientForm } from '@/lib/types';
+import { clientsApi } from '@/lib/api/client';
+import { Client, emptyClientForm } from '@/lib/types';
+import type { PaginationMeta } from '@/lib/types/common.types';
 import { ClientFormFields } from '@/components/clients/ClientFormFields';
 import { isPrivileged } from '@/lib/roles';
 import {
-  Building2,
   Plus,
   RefreshCw,
   Search,
   Mail,
-  Phone,
   Eye,
   Trash2,
-  Download,
-  CheckCircle2,
   AlertCircle,
-  FileText,
-  Briefcase,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
@@ -29,7 +24,6 @@ import { CopyButton } from '@/components/ui/CopyButton';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
 
@@ -37,8 +31,13 @@ export default function ClientsPage() {
   const { user } = useAuth();
   const router = useRouter();
   const [clients, setClients] = useState<Client[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortBy, setSortBy] = useState<string | null>('name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,26 +50,38 @@ export default function ClientsPage() {
   // Delete Confirm Dialog
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
 
-  const fetchClients = async () => {
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, pageSize, sortBy, sortOrder]);
+
+  const fetchClients = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [cList, iList] = await Promise.all([
-        clientsApi.list(),
-        user?.role !== 'worker' ? invoicesApi.list() : Promise.resolve([]),
-      ]);
-      setClients(cList);
-      setInvoices(iList);
+      const res = await clientsApi.list({
+        page,
+        page_size: pageSize,
+        search: debouncedSearch || undefined,
+        sort_by: sortBy || 'name',
+        sort_order: sortOrder,
+      });
+      setClients(res.items);
+      setPagination(res.pagination);
     } catch (err: any) {
       setError(err?.message || 'Failed to load client directory.');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [page, pageSize, debouncedSearch, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchClients();
-  }, []);
+  }, [fetchClients]);
 
   const handleCreateClient = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,32 +117,7 @@ export default function ClientsPage() {
     }
   };
 
-  // Outstanding balance calculation per client
-  const clientBalances = useMemo(() => {
-    const map: Record<string, number> = {};
-    invoices.forEach((inv) => {
-      if (inv.status === 'sent' || inv.status === 'overdue') {
-        map[inv.client_id] = (map[inv.client_id] || 0) + (inv.total_paise || 0);
-      }
-    });
-    return map;
-  }, [invoices]);
-
-  const filteredClients = useMemo(() => {
-    if (!search) return clients;
-    const term = search.toLowerCase();
-    return clients.filter(
-      (c) =>
-        c.name.toLowerCase().includes(term) ||
-        (c.primary_contact_name && c.primary_contact_name.toLowerCase().includes(term)) ||
-        (c.email && c.email.toLowerCase().includes(term)) ||
-        (c.contact_email && c.contact_email.toLowerCase().includes(term)) ||
-        (c.phone && c.phone.toLowerCase().includes(term)) ||
-        (c.contact_phone && c.contact_phone.toLowerCase().includes(term)) ||
-        (c.gstin && c.gstin.toLowerCase().includes(term))
-    );
-  }, [clients, search]);
-
+  const totalAccounts = pagination?.total_items ?? clients.length;
   const isFounder = isPrivileged(user?.role);
 
   // GlobalBank Dense Table Columns (Image 5 style)
@@ -199,7 +185,7 @@ export default function ClientsPage() {
             header: 'Outstanding Balance',
             sortable: true,
             render: (row: Client) => {
-              const bal = clientBalances[row.id] || 0;
+              const bal = row.outstanding_paise || 0;
               return (
                 <span
                   className={`font-mono text-xs font-bold tabular-nums ${
@@ -253,7 +239,7 @@ export default function ClientsPage() {
               Client Accounts (360°)
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
-              {clients.length} Accounts
+              {totalAccounts} Accounts
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
@@ -301,7 +287,8 @@ export default function ClientsPage() {
           />
         </div>
         <div className="text-xs text-muted">
-          Showing <strong className="text-text">{filteredClients.length}</strong> of {clients.length} accounts
+          Showing <strong className="text-text">{clients.length}</strong> of {totalAccounts}{' '}
+          accounts
         </div>
       </div>
 
@@ -320,8 +307,9 @@ export default function ClientsPage() {
 
       {/* GlobalBank Data Table */}
       <DataTable
+        mode="remote"
         columns={columns}
-        data={filteredClients}
+        data={clients}
         rowKey="id"
         isLoading={isLoading}
         emptyMessage={
@@ -329,6 +317,22 @@ export default function ClientsPage() {
             ? 'No clients match your search query.'
             : 'No clients found in directory. Click "Add Client" to create your first customer.'
         }
+        page={pagination?.page ?? page}
+        pageSize={pageSize}
+        totalItems={pagination?.total_items ?? 0}
+        totalPages={pagination?.total_pages ?? 1}
+        sortKey={sortBy}
+        sortOrder={sortOrder}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setPage(1);
+        }}
+        onSortChange={(key, order) => {
+          setSortBy(key);
+          setSortOrder(order);
+          setPage(1);
+        }}
         onRowClick={(row: Client) => router.push(`/clients/${row.id}`)}
       />
 

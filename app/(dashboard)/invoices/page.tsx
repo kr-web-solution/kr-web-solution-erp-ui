@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { invoicesApi } from '@/lib/api/client';
-import { Invoice, InvoiceStatus, RecurringInvoice } from '@/lib/types';
+import { invoicesApi, type InvoiceMoneyTotals } from '@/lib/api/client';
+import { Invoice, RecurringInvoice } from '@/lib/types';
+import type { PaginationMeta } from '@/lib/types/common.types';
 import { isPrivileged } from '@/lib/roles';
 import {
   FileText,
@@ -13,15 +14,11 @@ import {
   RefreshCw,
   Search,
   Download,
-  AlertCircle,
-  CheckCircle2,
-  Calendar,
   Clock,
   IndianRupee,
   Eye,
   Check,
   AlertTriangle,
-  Zap,
   Building2,
   Trash2,
   Pencil,
@@ -31,46 +28,101 @@ import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Tabs } from '@/components/ui/Tabs';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { Switch } from '@/components/ui/Switch';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { canSoftEditInvoice, invoiceTypeLabel } from '@/lib/invoices/labels';
 import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { toast } from 'sonner';
 
+const EMPTY_COUNTS: Record<string, number> = {
+  all: 0,
+  draft: 0,
+  sent: 0,
+  paid: 0,
+  overdue: 0,
+};
+
 export default function InvoicesListPage() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="list" />}>
+      <InvoicesListInner />
+    </Suspense>
+  );
+}
+
+function InvoicesListInner() {
   const { user } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [topTab, setTopTab] = useState<'invoices' | 'recurring'>('invoices');
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [recurringList, setRecurringList] = useState<RecurringInvoice[]>([]);
-  const [statusTab, setStatusTab] = useState('all');
+  const [statusTab, setStatusTab] = useState(() => searchParams.get('status') || 'all');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortBy, setSortBy] = useState<string | null>('created_at');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
+  const [statusCounts, setStatusCounts] = useState<Record<string, number>>(EMPTY_COUNTS);
+  const [moneyTotals, setMoneyTotals] = useState<InvoiceMoneyTotals>({
+    billed_paise: 0,
+    paid_paise: 0,
+    unpaid_paise: 0,
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchInvoices = async () => {
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusTab, debouncedSearch, pageSize, sortBy, sortOrder]);
+
+  const fetchInvoices = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [invs, recurring] = await Promise.all([
-        invoicesApi.list(),
-        isPrivileged(user?.role) ? invoicesApi.listRecurring().catch(() => []) : Promise.resolve([]),
+      const [invRes, recurring] = await Promise.all([
+        invoicesApi.list({
+          status: statusTab === 'all' ? undefined : statusTab,
+          page,
+          page_size: pageSize,
+          search: debouncedSearch || undefined,
+          sort_by: sortBy || 'created_at',
+          sort_order: sortOrder,
+          include_counts: true,
+        }),
+        isPrivileged(user?.role)
+          ? invoicesApi.listRecurring().catch(() => [])
+          : Promise.resolve([]),
       ]);
-      setInvoices(invs);
+      setInvoices(invRes.items);
+      setPagination(invRes.pagination);
+      if (invRes.status_counts) {
+        setStatusCounts({ ...EMPTY_COUNTS, ...invRes.status_counts });
+      }
+      if (invRes.money_totals) {
+        setMoneyTotals(invRes.money_totals);
+      }
       setRecurringList(recurring);
     } catch (err: any) {
       setError(err?.message || 'Failed to fetch invoices.');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [user?.role, statusTab, page, pageSize, debouncedSearch, sortBy, sortOrder]);
 
   useEffect(() => {
     if (!user?.role) return;
     fetchInvoices();
-  }, [user?.role]);
+  }, [user?.role, fetchInvoices]);
 
   const handleMarkPaid = async (id: string, e: React.MouseEvent, hasProof?: boolean) => {
     e.stopPropagation();
@@ -141,49 +193,12 @@ export default function InvoicesListPage() {
     }
   };
 
-  const searchedInvoices = useMemo(() => {
-    if (!search) return invoices;
-    const term = search.toLowerCase();
-    return invoices.filter(
-      (inv) =>
-        inv.invoice_number.toLowerCase().includes(term) ||
-        (inv.client_name && inv.client_name.toLowerCase().includes(term)) ||
-        (inv.project_name && inv.project_name.toLowerCase().includes(term))
-    );
-  }, [invoices, search]);
-
-  const tabCounts = useMemo(() => {
-    return {
-      all: searchedInvoices.length,
-      draft: searchedInvoices.filter((i) => i.status === 'draft').length,
-      sent: searchedInvoices.filter((i) => i.status === 'sent').length,
-      paid: searchedInvoices.filter((i) => i.status === 'paid').length,
-      overdue: searchedInvoices.filter((i) => i.status === 'overdue').length,
-    };
-  }, [searchedInvoices]);
-
-  // Financial KPI totals
-  const totalBilledPaise = useMemo(
-    () => invoices.reduce((s, i) => s + (i.total_paise || 0), 0),
-    [invoices]
-  );
-  const totalPaidPaise = useMemo(
-    () => invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + (i.total_paise || 0), 0),
-    [invoices]
-  );
-  const totalUnpaidPaise = useMemo(
-    () => invoices.filter((i) => i.status === 'sent' || i.status === 'overdue').reduce((s, i) => s + (i.total_paise || 0), 0),
-    [invoices]
-  );
-  const overdueCount = useMemo(
-    () => invoices.filter((i) => i.status === 'overdue').length,
-    [invoices]
-  );
-
-  const filteredInvoices = useMemo(() => {
-    if (statusTab === 'all') return searchedInvoices;
-    return searchedInvoices.filter((inv) => inv.status === statusTab);
-  }, [searchedInvoices, statusTab]);
+  const tabCounts = statusCounts;
+  const totalBilledPaise = moneyTotals.billed_paise;
+  const totalPaidPaise = moneyTotals.paid_paise;
+  const totalUnpaidPaise = moneyTotals.unpaid_paise;
+  const overdueCount = statusCounts.overdue || 0;
+  const totalAll = statusCounts.all || pagination?.total_items || 0;
 
   const isFounder = isPrivileged(user?.role);
 
@@ -497,7 +512,7 @@ export default function InvoicesListPage() {
               Invoices &amp; Receivables
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
-              {invoices.length} Total
+              {totalAll} Total
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
@@ -568,7 +583,7 @@ export default function InvoicesListPage() {
       <div className="border-b border-border flex items-center justify-between gap-4 pb-2">
         <Tabs
           tabs={[
-            { id: 'invoices', label: 'All Invoices', count: invoices.length },
+            { id: 'invoices', label: 'All Invoices', count: totalAll },
             ...(isFounder
               ? [{ id: 'recurring', label: 'Recurring Maintenance Plans', count: recurringList.length }]
               : []),
@@ -616,11 +631,28 @@ export default function InvoicesListPage() {
 
           {/* Table */}
           <DataTable
+            mode="remote"
             columns={invoiceColumns}
-            data={filteredInvoices}
+            data={invoices}
             rowKey="id"
             isLoading={isLoading}
             emptyMessage="No invoices found matching current filter."
+            page={pagination?.page ?? page}
+            pageSize={pageSize}
+            totalItems={pagination?.total_items ?? 0}
+            totalPages={pagination?.total_pages ?? 1}
+            sortKey={sortBy}
+            sortOrder={sortOrder}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+            onSortChange={(key, order) => {
+              setSortBy(key);
+              setSortOrder(order);
+              setPage(1);
+            }}
             onRowClick={(row: Invoice) => router.push(`/invoices/${row.id}`)}
           />
         </div>
