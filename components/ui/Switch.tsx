@@ -10,6 +10,8 @@ export interface SwitchProps {
   disabled?: boolean;
   className?: string;
   id?: string;
+  /** Accessible name when no visible `label` is provided. */
+  'aria-label'?: string;
 }
 
 export function Switch({
@@ -20,6 +22,7 @@ export function Switch({
   disabled = false,
   className = '',
   id,
+  'aria-label': ariaLabel,
 }: SwitchProps) {
   return (
     <label
@@ -36,6 +39,7 @@ export function Switch({
           checked={checked}
           disabled={disabled}
           aria-checked={checked}
+          aria-label={ariaLabel}
           onChange={(e) => onChange(e.target.checked)}
           className="peer sr-only"
         />

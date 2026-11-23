@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { XIcon } from '@/components/icons';
+import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 
 export interface DrawerProps {
   isOpen: boolean;
@@ -22,19 +23,19 @@ export function Drawer({
   footer,
   width = 'max-w-[480px]',
 }: DrawerProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  useFocusTrap(panelRef, isOpen, onClose);
+
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onClose();
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      return () => {
-        window.removeEventListener('keydown', handleKeyDown);
-        document.body.style.overflow = '';
-      };
-    }
-  }, [isOpen, onClose]);
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -48,15 +49,17 @@ export function Drawer({
       }}
     >
       <div
+        ref={panelRef}
         className={`flex h-full w-full flex-col border-l border-border bg-surface shadow-2xl animate-in slide-in-from-right duration-200 sm:w-full ${width}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="kr-drawer-title"
+        aria-labelledby={titleId}
+        tabIndex={-1}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border bg-surface px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="min-w-0 pr-3">
             <h2
-              id="kr-drawer-title"
+              id={titleId}
               className="truncate text-base font-bold text-text sm:text-[18px] sm:leading-[26px]"
             >
               {title}
@@ -67,6 +70,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
+            data-autofocus
             className="shrink-0 cursor-pointer rounded-lg p-2 text-muted transition-colors hover:bg-bg hover:text-text"
           >
             <XIcon size={20} />

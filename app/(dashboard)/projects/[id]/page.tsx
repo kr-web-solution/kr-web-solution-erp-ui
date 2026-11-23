@@ -39,6 +39,7 @@ import { SectionCard } from '@/components/ui/SectionCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Avatar } from '@/components/ui/Avatar';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -150,6 +151,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const projectId = resolvedParams.id;
   const router = useRouter();
   const { user } = useAuth();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const [project, setProject] = useState<Project | null>(null);
   const [money, setMoney] = useState<Awaited<ReturnType<typeof projectsApi.money>> | null>(null);
@@ -523,7 +525,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   };
 
   const handleDeleteInvoice = async (invoiceId: string) => {
-    if (!confirm('Delete this invoice? This cannot be undone.')) return;
+    const ok = await confirm({
+      title: 'Delete invoice?',
+      message: 'Delete this invoice? This cannot be undone.',
+      confirmLabel: 'Delete invoice',
+      variant: 'danger',
+    });
+    if (!ok) return;
     setDeletingInvoiceId(invoiceId);
     try {
       await invoicesApi.delete(invoiceId);
@@ -1804,6 +1812,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </div>
   );
 }

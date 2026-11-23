@@ -35,11 +35,13 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { Switch } from '@/components/ui/Switch';
 import { canSoftEditInvoice, invoiceTypeLabel } from '@/lib/invoices/labels';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { toast } from 'sonner';
 
 export default function InvoicesListPage() {
   const { user } = useAuth();
   const router = useRouter();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [topTab, setTopTab] = useState<'invoices' | 'recurring'>('invoices');
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [recurringList, setRecurringList] = useState<RecurringInvoice[]>([]);
@@ -97,7 +99,14 @@ export default function InvoicesListPage() {
   };
 
   const handleDeleteRecurring = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this recurring maintenance schedule?')) return;
+    const ok = await confirm({
+      title: 'Delete recurring schedule?',
+      message:
+        'Are you sure you want to delete this recurring maintenance schedule?',
+      confirmLabel: 'Delete schedule',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await invoicesApi.deleteRecurring(id);
       toast.success('Recurring plan deleted');
@@ -116,7 +125,13 @@ export default function InvoicesListPage() {
       toast.error(deleteBlockedMsg);
       return;
     }
-    if (!confirm('Delete this invoice permanently? This cannot be undone.')) return;
+    const ok = await confirm({
+      title: 'Delete invoice?',
+      message: 'Delete this invoice permanently? This cannot be undone.',
+      confirmLabel: 'Delete invoice',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await invoicesApi.delete(row.id);
       toast.success('Invoice deleted');
@@ -436,6 +451,11 @@ export default function InvoicesListPage() {
           <Switch
             checked={row.active}
             onChange={() => handleToggleRecurring(row)}
+            aria-label={
+              row.active
+                ? `Pause recurring plan ${row.id}`
+                : `Activate recurring plan ${row.id}`
+            }
           />
           <span
             className={`text-xs font-semibold ${
@@ -458,6 +478,7 @@ export default function InvoicesListPage() {
             onClick={() => handleDeleteRecurring(row.id)}
             className="p-1.5 text-subtle hover:text-danger hover:bg-rose-50 rounded-[8px] transition-colors"
             title="Delete plan"
+            aria-label="Delete recurring plan"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -615,6 +636,7 @@ export default function InvoicesListPage() {
           />
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

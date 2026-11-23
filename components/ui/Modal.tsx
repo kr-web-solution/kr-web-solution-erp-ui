@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { XIcon } from '@/components/icons';
+import { useFocusTrap } from '@/lib/hooks/useFocusTrap';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -13,6 +14,10 @@ export interface ModalProps {
   footer?: React.ReactNode;
   className?: string;
   zIndex?: number;
+  /** Override dialog role (e.g. alertdialog for confirms). */
+  role?: 'dialog' | 'alertdialog';
+  /** Optional id of the element that describes the dialog. */
+  'aria-describedby'?: string;
 }
 
 export function Modal({
@@ -25,24 +30,23 @@ export function Modal({
   footer,
   className = '',
   zIndex = 50,
+  role = 'dialog',
+  'aria-describedby': ariaDescribedBy,
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const labelledBy = title ? titleId : undefined;
+
+  useFocusTrap(modalRef, isOpen, onClose);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onClose();
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      // Focus dialog for keyboard users
-      modalRef.current?.focus();
-      return () => {
-        window.removeEventListener('keydown', handleKeyDown);
-        document.body.style.overflow = '';
-      };
-    }
-  }, [isOpen, onClose]);
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -64,9 +68,10 @@ export function Modal({
     >
       <div
         ref={modalRef}
-        role="dialog"
+        role={role}
         aria-modal="true"
-        aria-labelledby={title ? 'kr-modal-title' : undefined}
+        aria-labelledby={labelledBy}
+        aria-describedby={ariaDescribedBy}
         tabIndex={-1}
         className={`relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-surface shadow-xl animate-in slide-in-from-bottom duration-200 sm:max-h-[90vh] sm:rounded-2xl sm:zoom-in-95 sm:slide-in-from-bottom-0 ${sizeClasses} ${className}`}
       >
@@ -75,7 +80,7 @@ export function Modal({
             <div className="min-w-0 pr-3">
               {title && (
                 <h2
-                  id="kr-modal-title"
+                  id={titleId}
                   className="truncate text-base font-bold leading-6 text-text sm:text-[18px] sm:leading-[26px]"
                 >
                   {title}

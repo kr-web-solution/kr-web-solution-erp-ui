@@ -36,6 +36,7 @@ import {
   todayISO,
 } from './constants';
 import { RenewalsPanel } from './RenewalsPanel';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 
 type FormState = {
   expense_date: string;
@@ -71,6 +72,7 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
   const { user } = useAuth();
   const router = useRouter();
   const privileged = isPrivileged(user?.role);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const [data, setData] = useState<CompanyExpenseList | null>(null);
   const [loading, setLoading] = useState(true);
@@ -205,7 +207,13 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
   };
 
   const handleDelete = async (row: CompanyExpense) => {
-    if (!confirm(`Delete “${row.title}”? This cannot be undone.`)) return;
+    const ok = await confirm({
+      title: 'Delete expense?',
+      message: `Delete “${row.title}”? This cannot be undone.`,
+      confirmLabel: 'Delete expense',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await companyExpensesApi.delete(row.id);
       toast.success('Expense deleted');
@@ -295,6 +303,7 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
                       type="button"
                       className="rounded p-1 text-muted hover:bg-[#F1F5F9] hover:text-text"
                       title="Edit"
+                      aria-label={`Edit expense ${row.title}`}
                       onClick={() => openEdit(row)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -303,6 +312,7 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
                       type="button"
                       className="rounded p-1 text-muted hover:bg-red-50 hover:text-red-600"
                       title="Delete"
+                      aria-label={`Delete expense ${row.title}`}
                       onClick={() => handleDelete(row)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -437,6 +447,7 @@ export function ExpenseSectionPage({ section }: { section: CompanyExpenseSection
           </div>
         </form>
       </Modal>
+      {confirmDialog}
     </div>
   );
 }

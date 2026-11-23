@@ -8,6 +8,7 @@ import { isPrivileged } from '@/lib/roles';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { toast } from 'sonner';
 
 function formatBytes(n: number) {
@@ -52,6 +53,7 @@ export function EngagementDocumentsPanel({
   showKindSelect = true,
 }: Props) {
   const isFounder = isPrivileged(role);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [docKind, setDocKind] = useState(lockedKind || defaultKind);
@@ -103,7 +105,13 @@ export function EngagementDocumentsPanel({
   };
 
   const remove = async (doc: EngagementDocument) => {
-    if (!confirm(`Delete “${doc.title}”?`)) return;
+    const ok = await confirm({
+      title: 'Delete document?',
+      message: `Delete “${doc.title}”?`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     setBusy(true);
     try {
       await engagementsApi.deleteDocument(engagementId, doc.id);
@@ -195,6 +203,7 @@ export function EngagementDocumentsPanel({
           ))}
         </ul>
       )}
+      {confirmDialog}
     </div>
   );
 }

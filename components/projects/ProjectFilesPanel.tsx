@@ -10,6 +10,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PanelSkeleton } from '@/components/ui/Skeleton';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { toast } from 'sonner';
 
 const KIND_LABEL: Record<string, string> = {
@@ -32,6 +33,7 @@ export function ProjectFilesPanel({
   role?: UserRole;
 }) {
   const isFounder = isPrivileged(role);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const inputRef = useRef<HTMLInputElement>(null);
   const [docs, setDocs] = useState<ProjectDocument[]>([]);
   const [loading, setLoading] = useState(true);
@@ -125,7 +127,13 @@ export function ProjectFilesPanel({
   };
 
   const remove = async (doc: ProjectDocument) => {
-    if (!confirm(`Delete “${doc.title}”?`)) return;
+    const ok = await confirm({
+      title: 'Delete document?',
+      message: `Delete “${doc.title}”?`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     setBusy(true);
     try {
       await projectsApi.deleteDocument(projectId, doc.id);
@@ -316,6 +324,7 @@ export function ProjectFilesPanel({
           })}
         </ul>
       )}
+      {confirmDialog}
     </section>
   );
 }

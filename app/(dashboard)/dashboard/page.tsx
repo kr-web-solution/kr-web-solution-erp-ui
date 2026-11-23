@@ -13,6 +13,7 @@ import {
 } from '@/lib/api/client';
 import { isPrivileged } from '@/lib/roles';
 import { routes } from '@/lib/routes';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import {
   DashboardSummary,
   LateFeeAction,
@@ -78,6 +79,7 @@ type QuickLink = {
 export default function DashboardPage() {
   const { user } = useAuth();
   const router = useRouter();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [expenses, setExpenses] = useState<CompanyExpense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -169,13 +171,13 @@ export default function DashboardPage() {
   };
 
   const handleQuickWaive = async (action: LateFeeAction) => {
-    if (
-      !confirm(
-        `Are you sure you want to waive late fees for Invoice ${action.invoice_number || action.invoice_id}?`
-      )
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Waive late fees?',
+      message: `Are you sure you want to waive late fees for Invoice ${action.invoice_number || action.invoice_id}?`,
+      confirmLabel: 'Waive fees',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await lateFeeApi.decide(action.id, {
         action: 'waive',
@@ -1360,6 +1362,7 @@ export default function DashboardPage() {
           </form>
         </Modal>
       )}
+      {confirmDialog}
     </div>
   );
 }

@@ -30,6 +30,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Modal } from '@/components/ui/Modal';
 import { PanelSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { toast } from 'sonner';
 
 interface Props {
@@ -61,6 +62,7 @@ export function ProjectFeaturesPanel({
 }: Props) {
   const [features, setFeatures] = useState<ProjectFeature[]>([]);
   const [loading, setLoading] = useState(true);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [busy, setBusy] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -176,7 +178,13 @@ export function ProjectFeaturesPanel({
   };
 
   const removeFeature = async (featureId: string) => {
-    if (!confirm('Archive this change request?')) return;
+    const ok = await confirm({
+      title: 'Archive change request?',
+      message: 'Archive this change request?',
+      confirmLabel: 'Archive',
+      variant: 'danger',
+    });
+    if (!ok) return;
     setBusy(true);
     try {
       await projectsApi.deleteFeature(projectId, featureId);
@@ -625,6 +633,7 @@ export function ProjectFeaturesPanel({
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </div>
   );
 }

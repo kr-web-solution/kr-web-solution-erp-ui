@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useId } from 'react';
 import { AlertTriangle, HelpCircle } from 'lucide-react';
 import { Modal } from './Modal';
 import { Button } from './Button';
@@ -28,12 +28,16 @@ export function ConfirmDialog({
   variant = 'primary',
   isLoading = false,
 }: ConfirmDialogProps) {
+  const messageId = useId();
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={title}
       size="sm"
+      role="alertdialog"
+      aria-describedby={messageId}
       footer={
         <>
           <Button variant="secondary" size="md" onClick={onClose} disabled={isLoading}>
@@ -44,6 +48,7 @@ export function ConfirmDialog({
             size="md"
             onClick={onConfirm}
             isLoading={isLoading}
+            data-autofocus
           >
             {confirmLabel}
           </Button>
@@ -65,7 +70,9 @@ export function ConfirmDialog({
             <HelpCircle className="h-5 w-5" />
           )}
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-muted">{message}</p>
+        <p id={messageId} className="mt-1.5 text-xs leading-relaxed text-muted">
+          {message}
+        </p>
       </div>
     </Modal>
   );
