@@ -84,7 +84,7 @@ export default function CompanyExpensesOverviewPage() {
       <div>
         <h1 className="text-2xl font-semibold text-text">Company expenses</h1>
         <p className="mt-1 text-sm text-muted">
-          Studio spend by section — open a section to add or edit. Staff claims stay under Staff.
+          Office spending by type. Open a section to add or edit. Staff claims are under Staff.
         </p>
       </div>
 

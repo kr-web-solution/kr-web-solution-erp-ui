@@ -10,15 +10,15 @@ export function isPrivileged(role?: UserRole | string | null): boolean {
 export function roleLabel(role?: UserRole | string | null): string {
   switch (role) {
     case 'admin':
-      return 'Admin';
+      return 'Office admin';
     case 'founder_ceo':
-      return 'Founder CEO';
+      return 'Owner';
     case 'worker':
-      return 'Worker';
+      return 'Team member';
     case 'client':
       return 'Client';
     case 'lead':
-      return 'Lead';
+      return 'Prospect';
     default:
       return role || 'User';
   }

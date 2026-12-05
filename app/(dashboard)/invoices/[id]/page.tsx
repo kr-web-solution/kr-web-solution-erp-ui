@@ -324,7 +324,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
     return (
       <div className="py-12">
         <EmptyState
-          title="Invoice Not Found"
+          title="Invoice not found"
           subtitle={error || 'Could not locate invoice record in system.'}
           action={{
             label: 'Back to Invoices',
@@ -438,7 +438,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               href={`/clients/${invoice.client_id}`}
               className="font-semibold text-[#0F172A] hover:text-[#E32B2B] hover:underline"
             >
-              {invoice.client_name || 'Client Account'}
+              {invoice.client_name || 'Client'}
             </Link>
             {invoice.project_name && (
               <>
@@ -501,7 +501,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               className="whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5 mr-1 text-[#FADC59]" />
-              <span>Decide Late Fee</span>
+              <span>Set late fee</span>
             </Button>
           )}
         </div>
@@ -596,7 +596,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               invoiceNumber={invoice.invoice_number}
               issueDate={invoice.issue_date}
               dueDate={invoice.due_date}
-              clientName={invoice.client_name || 'Client Account'}
+              clientName={invoice.client_name || 'Client'}
               clientEmail={invoice.client_email || undefined}
               clientPhone={invoice.client_phone || undefined}
               clientAddress={invoice.client_address || undefined}
@@ -864,8 +864,8 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 
           {/* Action Card */}
           <SectionCard
-            title="Invoice Actions"
-            subtitle="Commercial status controls"
+            title="Actions"
+            subtitle="Status and payments"
             icon={<FileText className="w-4 h-4" />}
           >
             <div className="space-y-3">
@@ -889,7 +889,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
                   className="w-full text-xs shadow-sm bg-emerald-700 hover:bg-emerald-800"
                 >
                   <Check className="w-4 h-4 mr-1.5" />
-                  <span>Mark as Paid (no proof)</span>
+                  <span>Mark paid (without proof)</span>
                 </Button>
               )}
 
@@ -991,13 +991,13 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 
           {/* Email Delivery Audit Card */}
           <SectionCard
-            title="Email Dispatch Status"
+            title="Email status"
             subtitle="Background delivery verification"
             icon={<Mail className="w-4 h-4" />}
           >
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between p-3 bg-[#F6F7F9] border border-[#E6E8EE] rounded-xl">
-                <span className="text-[#64748B]">Delivery Status:</span>
+                <span className="text-[#64748B]">Email status:</span>
                 <span className="font-semibold capitalize text-[#0F172A]">
                   {invoice.email_status || 'Pending'}
                 </span>
@@ -1005,7 +1005,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 
               {invoice.email_error && (
                 <div className="p-3 bg-[#FDECEC] border border-rose-200 rounded-xl text-[#B91C1C]">
-                  <div className="font-bold mb-0.5">Delivery Error:</div>
+                  <div className="font-bold mb-0.5">Send error:</div>
                   <p className="font-mono text-[11px] leading-tight">{invoice.email_error}</p>
                 </div>
               )}
@@ -1032,7 +1032,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 
           {/* Summary Breakdown */}
           <SectionCard
-            title="Receivables Breakdown"
+            title="Amount summary"
             subtitle="Paise arithmetic & taxes"
             icon={<Clock className="w-4 h-4" />}
           >
@@ -1110,7 +1110,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         <Modal
           isOpen={isLateFeeModalOpen}
           onClose={() => setIsLateFeeModalOpen(false)}
-          title={`Late Fee Decision: ${invoice.invoice_number}`}
+          title={`Late fee · ${invoice.invoice_number}`}
           subtitle={`Client: ${invoice.client_name || 'Client'}`}
           size="md"
           footer={
@@ -1128,7 +1128,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
                 onClick={handleLateFeeSubmit}
                 isLoading={isSubmittingDecision}
               >
-                Confirm Decision
+                Save
               </Button>
             </div>
           }
@@ -1184,7 +1184,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
                       : 'border-[#E6E8EE] bg-white text-[#64748B]'
                   }`}
                 >
-                  <span>Waive</span>
+                  <span>Skip late fee</span>
                 </button>
               </div>
             </div>

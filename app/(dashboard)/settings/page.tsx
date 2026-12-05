@@ -53,7 +53,7 @@ const SUB_NAV = [
   { id: 'smtp', label: 'Email', icon: Mail },
   { id: 'users', label: 'People', icon: Users },
   { id: 'templates', label: 'Templates', icon: FileCode },
-  { id: 'automation', label: 'Billing', icon: Zap },
+  { id: 'automation', label: 'Auto billing', icon: Zap },
 ];
 
 export default function SettingsCompanyPage() {
@@ -241,9 +241,9 @@ export default function SettingsCompanyPage() {
       const updated = await settingsApi.updateSmtp(payload);
       setSettings(updated);
       setSmtpForm((prev) => ({ ...prev, smtp_password: '' }));
-      toast.success('SMTP configuration updated and verified');
+      toast.success('Email settings saved');
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to update SMTP parameters.');
+      toast.error(err?.message || 'Could not save email settings.');
     } finally {
       setIsSaving(false);
     }
@@ -260,7 +260,7 @@ export default function SettingsCompanyPage() {
       const res = await settingsApi.testEmail(testEmailAddress.trim());
       toast.success(res.message || 'Test email dispatched successfully!');
     } catch (err: any) {
-      toast.error(err?.message || 'SMTP test failed. Please check host and credentials.');
+      toast.error(err?.message || 'Test email failed. Please check host and password.');
     } finally {
       setIsTestingEmail(false);
     }
@@ -359,7 +359,7 @@ export default function SettingsCompanyPage() {
     },
     {
       key: 'role',
-      header: 'Workspace Role',
+      header: 'Role',
       sortable: true,
       render: (row: User) => (
         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-bg text-text border border-border uppercase">
@@ -741,7 +741,7 @@ export default function SettingsCompanyPage() {
                   </div>
                 </FormField>
 
-                <FormField label="Headquarters Billing Address">
+                <FormField label="Billing address">
                   <Textarea
                     rows={2}
                     value={settings.company_address || ''}
@@ -1240,7 +1240,7 @@ export default function SettingsCompanyPage() {
               >
                 <form onSubmit={handleSmtpSave} className="space-y-4">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    <FormField label="SMTP Host" required>
+                    <FormField label="Mail server address" required>
                       <Input
                         required
                         placeholder="smtp.krwebsolution.com"
@@ -1284,14 +1284,14 @@ export default function SettingsCompanyPage() {
                       </div>
                     </FormField>
 
-                    <FormField label="From Sender Name">
+                    <FormField label="Sender name">
                       <Input
                         value={smtpForm.smtp_from_name}
                         onChange={(e) => setSmtpForm({ ...smtpForm, smtp_from_name: e.target.value })}
                       />
                     </FormField>
 
-                    <FormField label="From Sender Email">
+                    <FormField label="Sender email">
                       <Input
                         type="email"
                         value={smtpForm.smtp_from_email}
@@ -1302,7 +1302,7 @@ export default function SettingsCompanyPage() {
 
                   <div className="flex items-center justify-between p-3 bg-bg border border-border rounded-xl">
                     <div>
-                      <div className="text-xs font-bold text-text">Use SSL / TLS Encryption</div>
+                      <div className="text-xs font-bold text-text">Secure email connection</div>
                       <div className="text-[11px] text-muted">Recommended for port 465 (SSL) or 587 (STARTTLS)</div>
                     </div>
                     <Switch
@@ -1329,7 +1329,7 @@ export default function SettingsCompanyPage() {
 
                   <div className="flex justify-end pt-2">
                     <Button type="submit" variant="primary" size="sm" isLoading={isSaving}>
-                      Save SMTP Settings
+                      Save email settings
                     </Button>
                   </div>
                 </form>
@@ -1362,7 +1362,7 @@ export default function SettingsCompanyPage() {
                     </Button>
                   </div>
                   <p className="text-[11px] text-muted">
-                    A verification test message will be sent through the saved SMTP parameters above.
+                    A test message will be sent using the email settings saved above.
                   </p>
                 </div>
               </SectionCard>
@@ -1494,7 +1494,7 @@ export default function SettingsCompanyPage() {
           {/* TAB 5: BILLING AUTOMATION */}
           {activeTab === 'automation' && (
             <SectionCard
-              title="Billing schedule"
+              title="Auto bill schedule"
               subtitle="When maintenance bills are created and emailed"
               icon={<Zap className="w-4 h-4" />}
             >
@@ -1600,7 +1600,7 @@ export default function SettingsCompanyPage() {
               />
             </FormField>
 
-            <FormField label="Workspace Role" required>
+            <FormField label="Role in KR office" required>
               <Select
                 value={newUserForm.role}
                 onChange={(e) =>
@@ -1612,21 +1612,21 @@ export default function SettingsCompanyPage() {
                   })
                 }
               >
-                <option value="admin">Admin</option>
-                <option value="founder_ceo">Founder CEO</option>
-                <option value="worker">Worker</option>
+                <option value="admin">Office admin</option>
+                <option value="founder_ceo">Owner</option>
+                <option value="worker">Team member</option>
                 <option value="client">Client</option>
-                <option value="lead">Lead</option>
+                <option value="lead">Prospect</option>
               </Select>
             </FormField>
 
             {newUserForm.role === 'client' && (
-              <FormField label="Link to Client Company" required>
+              <FormField label="Link to client" required>
                 <Select
                   value={newUserForm.client_id}
                   onChange={(e) => setNewUserForm({ ...newUserForm, client_id: e.target.value })}
                 >
-                  <option value="">Select client entity...</option>
+                  <option value="">Choose client…</option>
                   {clientsList.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}

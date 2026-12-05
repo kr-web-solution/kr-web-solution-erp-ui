@@ -34,7 +34,7 @@ const PROJECT_STATUS: Record<string, BadgeConfig> = {
   completed: { label: 'Completed', bg: 'bg-info-tint', text: 'text-info', border: 'border-info/20', dot: 'bg-info' },
   active: { label: 'Active', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
   lost: { label: 'Lost', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-muted' },
-  maintenance: { label: 'AMC', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
+  maintenance: { label: 'On AMC', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
 };
 
 const INVOICE_STATUS: Record<string, BadgeConfig> = {
@@ -43,14 +43,14 @@ const INVOICE_STATUS: Record<string, BadgeConfig> = {
   paid: { label: 'Paid', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
   overdue: { label: 'Overdue', bg: 'bg-danger-tint', text: 'text-danger', border: 'border-danger/20', dot: 'bg-danger' },
   proof_pending: {
-    label: 'Proof submitted',
+    label: 'Payment proof uploaded',
     bg: 'bg-brand-yellow-tint',
     text: 'text-brand-text-on-yellow',
     border: 'border-brand-yellow-400/30',
     dot: 'bg-brand-yellow-400',
   },
   cancelled: { label: 'Cancelled', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-subtle' },
-  void: { label: 'Void', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-subtle' },
+  void: { label: 'Cancelled', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-subtle' },
   credit_note: { label: 'Credit note', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
 };
 
@@ -81,10 +81,10 @@ export function StatusBadge({
       return (
         <span
           className={`inline-flex items-center gap-1 rounded-full border border-success/20 bg-success-tint px-2 py-0.5 text-xs font-semibold text-success ${className}`}
-          title="Email delivered"
+          title="Email sent successfully"
         >
           <Check className="h-3 w-3 stroke-[2.5]" aria-hidden />
-          <span>Sent</span>
+          <span>Email sent</span>
         </span>
       );
     }
@@ -92,20 +92,20 @@ export function StatusBadge({
       return (
         <span
           className={`inline-flex items-center gap-1 rounded-full border border-danger/20 bg-danger-tint px-2 py-0.5 text-xs font-semibold text-danger ${className}`}
-          title={errorTooltip || 'Delivery failed'}
+          title={errorTooltip || 'Email could not be sent'}
         >
           <AlertCircle className="h-3 w-3 stroke-[2.5]" aria-hidden />
-          <span>Failed</span>
+          <span>Email failed</span>
         </span>
       );
     }
     return (
       <span
         className={`inline-flex items-center gap-1 rounded-full border border-border bg-neutral px-2 py-0.5 text-xs font-semibold text-muted ${className}`}
-        title="Pending dispatch"
+        title="Email not sent yet"
       >
         <Clock className="h-3 w-3 stroke-[2.5]" aria-hidden />
-        <span>Pending</span>
+        <span>Not sent</span>
       </span>
     );
   }

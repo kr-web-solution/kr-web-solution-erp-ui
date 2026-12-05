@@ -11,26 +11,26 @@ export const EXPENSE_SECTIONS: {
   {
     id: 'recurring',
     slug: 'recurring',
-    label: 'Recurring',
+    label: 'Monthly fixed',
     hint: 'Server, domain, hosting, software, email',
   },
   {
     id: 'daily',
     slug: 'daily',
-    label: 'Daily',
+    label: 'Day-to-day',
     hint: 'Food, travel, supplies, fuel, petty cash',
   },
   {
     id: 'upgrade',
     slug: 'upgrades',
-    label: 'Upgrades',
-    hint: 'Furniture, equipment, investments',
+    label: 'One-time buys',
+    hint: 'Furniture, equipment, office purchases',
   },
   {
     id: 'other',
     slug: 'other',
     label: 'Other',
-    hint: 'Anything that does not fit',
+    hint: 'Anything that does not fit above',
   },
 ];
 

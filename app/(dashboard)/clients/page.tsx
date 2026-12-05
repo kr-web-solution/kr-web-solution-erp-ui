@@ -236,14 +236,14 @@ export default function ClientsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
-              Client Accounts (360°)
+              Clients
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
-              {totalAccounts} Accounts
+              {totalAccounts} Clients
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
-            Corporate customer directory, invoicing ledgers, contact points, and billing history.
+            Client companies, contacts, invoices, and billing history.
           </p>
         </div>
 
@@ -342,7 +342,7 @@ export default function ClientsPage() {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           title="Add New Client"
-          subtitle="Register customer company and billing details in KR Workspace."
+          subtitle="Add client company and billing details."
           size="lg"
           footer={
             <div className="flex items-center justify-end gap-2 w-full">

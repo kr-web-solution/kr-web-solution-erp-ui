@@ -130,7 +130,7 @@ export default function DashboardPage() {
         router.replace('/login');
         return;
       }
-      setError(err?.message || 'Failed to load executive metrics.');
+      setError(err?.message || 'Could not load dashboard totals.');
     } finally {
       setIsLoading(false);
     }
@@ -172,9 +172,9 @@ export default function DashboardPage() {
 
   const handleQuickWaive = async (action: LateFeeAction) => {
     const ok = await confirm({
-      title: 'Waive late fees?',
-      message: `Are you sure you want to waive late fees for Invoice ${action.invoice_number || action.invoice_id}?`,
-      confirmLabel: 'Waive fees',
+      title: 'Skip late fee?',
+      message: `Don't charge any late fee for Invoice ${action.invoice_number || action.invoice_id}? The original invoice amount stays the same.`,
+      confirmLabel: 'Skip late fee',
       variant: 'danger',
     });
     if (!ok) return;
@@ -183,12 +183,12 @@ export default function DashboardPage() {
         action: 'waive',
         fee_type: 'fixed',
         fee_value: 0,
-        reason: 'Waived by Founder CEO',
+        reason: 'Late fee skipped by Founder CEO',
       });
-      toast.success(`Late fee waived for invoice ${action.invoice_number || ''}`);
+      toast.success(`Late fee skipped for invoice ${action.invoice_number || ''}`);
       fetchSummary();
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to waive late fee.');
+      toast.error(err?.message || 'Failed to skip late fee.');
     }
   };
 
@@ -309,14 +309,14 @@ export default function DashboardPage() {
       ? 'Assigned projects and daily work at a glance.'
       : role === 'client'
         ? 'Projects and invoices for your company.'
-        : `Welcome back, ${user?.full_name || 'there'} · IST ${todayFormatted}`;
+        : `Welcome back, ${user?.full_name || 'there'} · ${todayFormatted}`;
 
   const founderQuickLinks: QuickLink[] = [
     {
       label: 'New lead',
       href: routes.leadNew,
       icon: <Users2 className="h-4 w-4" />,
-      hint: 'Sales intake',
+      hint: 'New enquiry',
     },
     {
       label: 'New invoice',
@@ -328,25 +328,25 @@ export default function DashboardPage() {
       label: 'Projects',
       href: routes.projects,
       icon: <FolderKanban className="h-4 w-4" />,
-      hint: 'Delivery board',
+      hint: 'All projects',
     },
     {
       label: 'Clients',
       href: routes.clients,
       icon: <Building2 className="h-4 w-4" />,
-      hint: 'Directory',
+      hint: 'All clients',
     },
     {
       label: 'Expenses',
       href: routes.expenses,
       icon: <Wallet className="h-4 w-4" />,
-      hint: 'Studio spend',
+      hint: 'Company expenses',
     },
     {
       label: 'Staff',
       href: routes.staff,
       icon: <UsersRound className="h-4 w-4" />,
-      hint: 'People & pay',
+      hint: 'Team & salary',
     },
   ];
 
@@ -430,14 +430,14 @@ export default function DashboardPage() {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              <strong>{failedEmailCount} invoice email(s) failed.</strong> Check SMTP in Settings —
-              the scheduler retries failed sends daily.
+              <strong>{failedEmailCount} invoice email(s) failed.</strong> Check email settings.
+              Failed sends are tried again once a day.
             </span>
           </div>
           <Link href={routes.settings}>
             <Button variant="secondary" size="sm" className="whitespace-nowrap">
               <Settings className="mr-1.5 h-3.5 w-3.5" />
-              SMTP settings
+              Email settings
             </Button>
           </Link>
         </div>
@@ -452,12 +452,12 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
               <Inbox className="h-4 w-4 text-brand-red-500" />
               <h2 className="font-heading text-sm font-bold text-text">
-                Needs action · {pendingActions.length} overdue invoice
+                Action needed · {pendingActions.length} overdue bill
                 {pendingActions.length === 1 ? '' : 's'}
               </h2>
             </div>
             <span className="rounded-md border border-danger/25 bg-surface px-2 py-0.5 text-[11px] font-semibold text-danger">
-              Decide late fee
+              Set late fee
             </span>
           </div>
           <div className="divide-y divide-border">
@@ -478,7 +478,7 @@ export default function DashboardPage() {
                     <StatusBadge status="overdue" type="invoice" />
                   </div>
                   <p className="mt-1 text-xs text-muted">
-                    Proposed fee{' '}
+                    Suggested late fee{' '}
                     <strong className="text-text">
                       ₹{((action.fee_paise || 0) / 100).toLocaleString('en-IN')}
                     </strong>{' '}
@@ -493,10 +493,10 @@ export default function DashboardPage() {
                     onClick={() => handleQuickWaive(action)}
                     className="text-muted"
                   >
-                    Waive
+                    Skip late fee
                   </Button>
                   <Button variant="primary" size="sm" onClick={() => openDecisionModal(action)}>
-                    Decide
+                    Choose action
                     <ArrowRight className="ml-1 h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -525,14 +525,14 @@ export default function DashboardPage() {
             <KpiCard
               label="Open leads"
               value={summary?.open_leads_count ?? 0}
-              caption="In pipeline"
+              caption="Open enquiries"
               variant="blue"
               icon={<TrendingUp className="h-5 w-5" />}
               href={routes.leads}
               isLoading={isLoading}
               sparkline={leadSpark}
               trend={{
-                label: summary?.open_leads_count ? 'In pipeline' : 'None open',
+                label: summary?.open_leads_count ? 'In progress' : 'None open',
                 positive: true,
               }}
             />
@@ -1022,7 +1022,7 @@ export default function DashboardPage() {
 
           <SectionCard
             title="My projects"
-            subtitle="Assigned deliverables"
+            subtitle="Your assigned work"
             icon={<FolderKanban className="h-4 w-4" />}
             action={{ label: 'All projects', href: routes.projects }}
             bodyClassName="!p-0"
@@ -1205,7 +1205,7 @@ export default function DashboardPage() {
           <form onSubmit={handleSubmitDecision} className="space-y-4">
             <div>
               <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-text">
-                Action type
+                What do you want to do?
               </label>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {(
@@ -1213,7 +1213,7 @@ export default function DashboardPage() {
                     { id: 'send_now', label: 'Add fine', icon: Send },
                     { id: 'extend', label: 'Extra time', icon: Calendar },
                     { id: 'schedule', label: 'Schedule fine', icon: Calendar },
-                    { id: 'waive', label: 'Waive', icon: Ban },
+                    { id: 'waive', label: 'Skip late fee', icon: Ban },
                   ] as const
                 ).map((opt) => {
                   const Icon = opt.icon;
@@ -1349,13 +1349,13 @@ export default function DashboardPage() {
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-text">
-                Internal reason
+                Note (for your team only)
               </label>
               <textarea
                 rows={2}
                 value={decisionData.reason}
                 onChange={(e) => setDecisionData({ ...decisionData, reason: e.target.value })}
-                placeholder="Reason for late fee or waiver..."
+                placeholder="Reason for late fee or skipping it..."
                 className="w-full rounded-[8px] border border-border px-3 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-brand-red-500"
               />
             </div>

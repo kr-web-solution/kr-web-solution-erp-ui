@@ -83,13 +83,13 @@ export default function LoginPage() {
   const mapAuthError = (err: any) => {
     const msg = (err?.message || '').toLowerCase();
     if (msg.includes('inactive') || msg.includes('deactivated')) {
-      return 'This account has been deactivated. Please contact your administrator.';
+      return 'This account is deactivated. Please contact your KR office admin.';
     }
     if (msg.includes('set your password') || msg.includes('invite link')) {
       return 'Please set your password using the invite link sent to your email.';
     }
     if (msg.includes('no kr workspace account') || msg.includes('invite you first')) {
-      return 'No KR Workspace account for this email. Ask an admin to invite you first.';
+      return 'No account for this email. Ask your KR office admin to invite you first.';
     }
     if (msg.includes('google')) {
       return err?.message || 'Google sign-in failed. Try again or use email and password.';
@@ -192,7 +192,7 @@ export default function LoginPage() {
               KR Workspace
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/65 sm:text-lg">
-              The internal ERP &amp; CRM for projects, invoices, and client work — invite-only access.
+              Manage projects, bills, and clients in one place. Login only with an invite.
             </p>
             <div className="mt-8 h-1 w-16 rounded-full bg-gradient-to-r from-[#E32B2B] to-[#FADC59] login-accent-pulse" />
           </div>
@@ -326,13 +326,13 @@ export default function LoginPage() {
                   disabled={busy}
                   className="mt-1 h-12 w-full rounded-xl text-[15px] font-bold tracking-wide shadow-[0_8px_20px_rgba(227,43,43,0.22)]"
                 >
-                  {phase === 'redirecting' ? 'Opening workspace…' : 'Sign in'}
+                  {phase === 'redirecting' ? 'Opening your account…' : 'Sign in'}
                 </Button>
               </form>
 
               <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#64748B]">
                 <Shield className="h-3.5 w-3.5 text-[#16A34A]" />
-                <span>Secure httpOnly session cookie</span>
+                <span>Your login stays secure on this device</span>
               </div>
             </div>
 
@@ -349,7 +349,7 @@ export default function LoginPage() {
             <span className="h-9 w-9 rounded-full border-2 border-white/20 border-t-[#E32B2B] border-r-[#FADC59] animate-spin" />
             <div className="text-center">
               <p className="font-heading text-sm font-bold text-white">Opening KR Workspace</p>
-              <p className="mt-1 text-xs text-white/55">Preparing your dashboard…</p>
+              <p className="mt-1 text-xs text-white/55">Loading your home page…</p>
             </div>
           </div>
         </div>

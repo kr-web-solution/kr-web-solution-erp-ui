@@ -482,14 +482,14 @@ export default function ProjectsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
-              Projects &amp; Sprints
+              Projects
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
               {projects.length} Total
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
-            Engineering deliverables, sprint milestones, team assignments, and monthly maintenance.
+            Client work, team assignments, milestones, and monthly AMC.
           </p>
         </div>
 
@@ -622,7 +622,7 @@ export default function ProjectsPage() {
       ) : filteredProjects.length === 0 ? (
         <EmptyState
           title="No projects found"
-          subtitle={search ? 'No projects match your filter query. Clear search to see all.' : 'Get started by creating your first engineering project.'}
+          subtitle={search ? 'No projects match this search. Clear search to see all.' : 'Start by creating your first project.'}
           action={
             isPrivileged(user?.role)
               ? {
@@ -742,7 +742,7 @@ export default function ProjectsPage() {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           title="Create New Project"
-          subtitle="Define project scope, deliverables, assigned team, and billing configuration."
+          subtitle="Project name, client, team, and billing details."
           size="lg"
           footer={
             <div className="flex items-center justify-end gap-2 w-full">

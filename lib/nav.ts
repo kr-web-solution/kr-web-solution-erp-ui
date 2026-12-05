@@ -43,7 +43,7 @@ const EXPENSE_ROLES: UserRole[] = ['admin', 'founder_ceo'];
 export const NAV_SECTIONS: NavSection[] = [
   {
     id: 'main',
-    title: 'MAIN',
+    title: 'MAIN MENU',
     items: [
       {
         label: 'Dashboard',
@@ -95,7 +95,7 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: 'finance',
-    title: 'FINANCE',
+    title: 'MONEY',
     items: [
       {
         label: 'Invoices',
@@ -112,19 +112,19 @@ export const NAV_SECTIONS: NavSection[] = [
         matchPrefix: true,
         children: [
           {
-            label: 'Recurring',
+            label: 'Monthly fixed',
             href: routes.expenseSection('recurring'),
             icon: RefreshCw,
             roles: EXPENSE_ROLES,
           },
           {
-            label: 'Daily',
+            label: 'Day-to-day',
             href: routes.expenseSection('daily'),
             icon: Coffee,
             roles: EXPENSE_ROLES,
           },
           {
-            label: 'Upgrades',
+            label: 'One-time buys',
             href: routes.expenseSection('upgrades'),
             icon: Armchair,
             roles: EXPENSE_ROLES,
@@ -141,7 +141,7 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: 'admin',
-    title: 'ADMIN',
+    title: 'SETUP',
     items: [
       {
         label: 'Settings',

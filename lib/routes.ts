@@ -77,11 +77,11 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
     case 'expenses':
       crumbs.push({ label: 'Expenses', href: routes.expenses });
       if (parts[1] === 'recurring') {
-        crumbs.push({ label: 'Recurring', href: routes.expenseSection('recurring') });
+        crumbs.push({ label: 'Monthly fixed', href: routes.expenseSection('recurring') });
       } else if (parts[1] === 'daily') {
-        crumbs.push({ label: 'Daily', href: routes.expenseSection('daily') });
+        crumbs.push({ label: 'Day-to-day', href: routes.expenseSection('daily') });
       } else if (parts[1] === 'upgrades') {
-        crumbs.push({ label: 'Upgrades', href: routes.expenseSection('upgrades') });
+        crumbs.push({ label: 'One-time buys', href: routes.expenseSection('upgrades') });
       } else if (parts[1] === 'other') {
         crumbs.push({ label: 'Other', href: routes.expenseSection('other') });
       }

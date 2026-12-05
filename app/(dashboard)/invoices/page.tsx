@@ -222,7 +222,7 @@ function InvoicesListInner() {
                 {row.period_key}
               </span>
             ) : (
-              <span>Standard Billing</span>
+              <span>One-time bill</span>
             )}
             {invoiceTypeLabel(row.invoice_type) && (
               <span
@@ -291,7 +291,7 @@ function InvoicesListInner() {
     },
     {
       key: 'email_status',
-      header: 'Email Delivery',
+      header: 'Email status',
       render: (row: Invoice) => {
         const status = row.email_status || 'pending';
         if (status === 'sent') {
@@ -330,10 +330,10 @@ function InvoicesListInner() {
               size="sm"
               onClick={(e) => handleMarkPaid(row.id, e, Boolean(row.has_payment_proof))}
               className="h-8 px-2 text-xs"
-              title={row.has_payment_proof ? 'Verified and Paid' : 'Mark as Paid'}
+              title={row.has_payment_proof ? 'Payment checked — mark as paid' : 'Mark as paid'}
             >
               <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-              <span>{row.has_payment_proof ? 'Verify' : 'Paid'}</span>
+              <span>{row.has_payment_proof ? 'Confirm payment' : 'Mark paid'}</span>
             </Button>
           )}
 
@@ -509,14 +509,14 @@ function InvoicesListInner() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
-              Invoices &amp; Receivables
+              Invoices &amp; pending payments
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
               {totalAll} Total
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
-            GST compliant invoicing, automated monthly maintenance generation, and receivables ledger.
+            GST bills, monthly AMC invoices, and payment tracking.
           </p>
         </div>
 
@@ -536,7 +536,7 @@ function InvoicesListInner() {
             <Link href="/invoices/new">
               <Button variant="primary" size="sm" className="h-9 shadow-sm">
                 <Plus className="w-4 h-4 mr-1.5" />
-                <span>Issue Invoice</span>
+                <span>New invoice</span>
               </Button>
             </Link>
           )}
@@ -546,35 +546,35 @@ function InvoicesListInner() {
       {/* 4 Nexora Financial KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <KpiCard
-          label="Total Billed"
+          label="Total billed"
           value={`₹${(totalBilledPaise / 100).toLocaleString('en-IN')}`}
           variant="blue"
           icon={<FileText className="w-5 h-5" />}
-          caption="Gross invoicing volume"
+          caption="All invoices raised"
         />
 
         <KpiCard
-          label="Collected Inflow"
+          label="Money received"
           value={`₹${(totalPaidPaise / 100).toLocaleString('en-IN')}`}
           variant="green"
           icon={<IndianRupee className="w-5 h-5" />}
-          caption="Paid & cleared invoices"
+          caption="Paid invoices"
         />
 
         <KpiCard
-          label="Unpaid Receivables"
+          label="Pending payment"
           value={`₹${(totalUnpaidPaise / 100).toLocaleString('en-IN')}`}
           variant="yellow"
           icon={<Clock className="w-5 h-5" />}
-          caption="Awaiting client settlement"
+          caption="Waiting for client payment"
         />
 
         <KpiCard
-          label="Overdue Risk"
+          label="Overdue bills"
           value={overdueCount}
           variant={overdueCount > 0 ? 'crimson' : 'green'}
           icon={<AlertTriangle className="w-5 h-5" />}
-          caption={overdueCount > 0 ? 'Immediate action required' : 'Zero overdue payments'}
+          caption={overdueCount > 0 ? 'Follow up now' : 'No overdue payments'}
           href="/invoices?status=overdue"
         />
       </div>
@@ -583,9 +583,9 @@ function InvoicesListInner() {
       <div className="border-b border-border flex items-center justify-between gap-4 pb-2">
         <Tabs
           tabs={[
-            { id: 'invoices', label: 'All Invoices', count: totalAll },
+            { id: 'invoices', label: 'All invoices', count: totalAll },
             ...(isFounder
-              ? [{ id: 'recurring', label: 'Recurring Maintenance Plans', count: recurringList.length }]
+              ? [{ id: 'recurring', label: 'Monthly AMC plans', count: recurringList.length }]
               : []),
           ]}
           activeTab={topTab}

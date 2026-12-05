@@ -1,19 +1,19 @@
 export const INVOICE_TYPE_LABELS: Record<string, string> = {
-  custom_dev: 'Custom Development',
+  custom_dev: 'Custom software',
   development: 'Development',
   project: 'Project',
-  amc: 'Maintenance / AMC',
-  maintenance: 'Maintenance / AMC',
-  mixed: 'Mixed Billing',
+  amc: 'AMC / maintenance',
+  maintenance: 'AMC / maintenance',
+  mixed: 'Mixed charges',
   advance: 'Advance',
-  balance: 'Balance',
+  balance: 'Balance payment',
   hosting: 'Hosting',
   services: 'Services',
   licensing: 'Licensing',
-  late_fee: 'Late Fee',
-  credit_note: 'Credit Note',
-  debit_note: 'Debit Note',
-  proforma: 'Proforma',
+  late_fee: 'Late fee',
+  credit_note: 'Credit note',
+  debit_note: 'Debit note',
+  proforma: 'Proforma invoice',
 };
 
 export function invoiceTypeLabel(invoiceType?: string | null): string | null {

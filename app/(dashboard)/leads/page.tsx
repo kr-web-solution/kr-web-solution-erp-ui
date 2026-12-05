@@ -106,7 +106,7 @@ export default function LeadsListPage() {
         setStatusCounts({ ...EMPTY_LEAD_COUNTS, ...data.status_counts });
       }
     } catch (err: any) {
-      setError(err?.message || 'Failed to load leads pipeline.');
+      setError(err?.message || 'Could not load leads.');
     } finally {
       setIsLoading(false);
     }
@@ -131,7 +131,7 @@ export default function LeadsListPage() {
     setIsSubmitting(true);
     try {
       await leadsApi.create(formData);
-      toast.success(`Lead "${formData.name}" added to pipeline`);
+      toast.success(`Lead "${formData.name}" added`);
       setIsModalOpen(false);
       setFormData({
         name: '',
@@ -266,14 +266,14 @@ export default function LeadsListPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-[28px] font-bold text-text tracking-[-0.02em] font-heading">
-              CRM Lead Pipeline
+              Leads
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#12141C] text-white">
               {totalLeads} Prospects
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
-            Inbound inquiries, qualification status, discovery calls, and client conversion funnel.
+            New enquiries, follow-ups, and converting them into clients.
           </p>
         </div>
 
@@ -380,7 +380,7 @@ export default function LeadsListPage() {
         data={leads}
         rowKey="id"
         isLoading={isLoading}
-        emptyMessage="No prospects found in this pipeline stage."
+        emptyMessage="No leads found in this stage."
         page={pagination?.page ?? page}
         pageSize={pageSize}
         totalItems={pagination?.total_items ?? 0}
@@ -406,7 +406,7 @@ export default function LeadsListPage() {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           title="Add New Lead"
-          subtitle="Record inbound prospect into sales qualification pipeline."
+          subtitle="Add a new enquiry / prospect."
           size="md"
           footer={
             <div className="flex items-center justify-end gap-2 w-full">
