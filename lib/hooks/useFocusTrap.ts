@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -10,6 +10,9 @@ const FOCUSABLE_SELECTOR = [
   'select:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
+
+const FIELD_SELECTOR =
+  'input:not([disabled]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]), textarea:not([disabled]), select:not([disabled])';
 
 function isVisible(el: HTMLElement): boolean {
   return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
@@ -21,16 +24,36 @@ function getFocusable(container: HTMLElement): HTMLElement[] {
   ).filter(isVisible);
 }
 
+function pickInitialFocus(container: HTMLElement): HTMLElement | null {
+  const preferred = container.querySelector<HTMLElement>('[data-autofocus]');
+  if (preferred && isVisible(preferred)) return preferred;
+
+  // Prefer the first real form field so close/header buttons are not focused.
+  const field = container.querySelector<HTMLElement>(FIELD_SELECTOR);
+  if (field && isVisible(field) && container.contains(field)) return field;
+
+  const items = getFocusable(container);
+  return items[0] ?? null;
+}
+
 /**
  * Trap Tab/Shift+Tab inside `containerRef` while `active`.
  * Restores focus to the previously focused element on cleanup.
  * Escape is handled by the caller via `onEscape`.
+ *
+ * Initial focus runs once when the trap becomes active — not on every
+ * parent re-render (e.g. typing into a controlled input).
  */
 export function useFocusTrap(
   containerRef: RefObject<HTMLElement | null>,
   active: boolean,
   onEscape?: () => void
 ): void {
+  const onEscapeRef = useRef(onEscape);
+  useEffect(() => {
+    onEscapeRef.current = onEscape;
+  }, [onEscape]);
+
   useEffect(() => {
     if (!active) return;
 
@@ -43,14 +66,9 @@ export function useFocusTrap(
         : null;
 
     const focusInitial = () => {
-      const preferred = container.querySelector<HTMLElement>('[data-autofocus]');
-      if (preferred && isVisible(preferred)) {
-        preferred.focus();
-        return;
-      }
-      const items = getFocusable(container);
-      if (items.length > 0) {
-        items[0].focus();
+      const target = pickInitialFocus(container);
+      if (target) {
+        target.focus();
         return;
       }
       if (!container.hasAttribute('tabindex')) {
@@ -65,7 +83,7 @@ export function useFocusTrap(
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onEscape?.();
+        onEscapeRef.current?.();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -101,5 +119,8 @@ export function useFocusTrap(
         previouslyFocused.focus();
       }
     };
-  }, [active, containerRef, onEscape]);
+    // Intentionally depend only on `active` (+ stable ref). `onEscape` is
+    // read via ref so inline `onClose={() => ...}` parents do not re-trap
+    // focus on every keystroke.
+  }, [active, containerRef]);
 }

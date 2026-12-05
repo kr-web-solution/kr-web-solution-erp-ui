@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User as UserIcon, ChevronDown } from 'lucide-react';
+import { User as UserIcon, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { BellIcon, LogoutIcon, MenuIcon } from '@/components/icons';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { Avatar } from '@/components/ui/Avatar';
@@ -14,9 +14,15 @@ import { isPrivileged, roleLabel } from '@/lib/roles';
 
 interface TopBarProps {
   onOpenMobileMenu: () => void;
+  sidebarCollapsed?: boolean;
+  onToggleSidebar?: () => void;
 }
 
-export function TopBar({ onOpenMobileMenu }: TopBarProps) {
+export function TopBar({
+  onOpenMobileMenu,
+  sidebarCollapsed = false,
+  onToggleSidebar,
+}: TopBarProps) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -44,6 +50,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   }).format(new Date());
 
   const breadcrumbs = breadcrumbsFor(pathname);
+  const sidebarToggleLabel = sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
 
   return (
     <header className="sticky top-0 z-40 flex h-14 w-full min-w-0 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-3 sm:h-16 sm:gap-4 sm:px-4 lg:px-5 xl:px-6">
@@ -60,6 +67,23 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
         >
           <MenuIcon size={20} />
         </button>
+
+        {onToggleSidebar && (
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            className="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors duration-200 hover:bg-bg hover:text-text lg:inline-flex"
+            title={sidebarToggleLabel}
+            aria-label={sidebarToggleLabel}
+            aria-pressed={sidebarCollapsed}
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="h-4 w-4" aria-hidden />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" aria-hidden />
+            )}
+          </button>
+        )}
 
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted">
           {breadcrumbs.map((crumb, idx) => {

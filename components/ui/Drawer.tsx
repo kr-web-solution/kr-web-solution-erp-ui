@@ -70,7 +70,6 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            data-autofocus
             className="shrink-0 cursor-pointer rounded-lg p-2 text-muted transition-colors hover:bg-bg hover:text-text"
           >
             <XIcon size={20} />

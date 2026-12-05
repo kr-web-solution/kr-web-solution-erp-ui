@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import {
   NAV_SECTIONS,
@@ -21,7 +21,6 @@ interface SidebarProps {
   /** Optional override for tests; never default to a privileged role. */
   userRole?: UserRole;
   collapsed?: boolean;
-  onToggleCollapse?: () => void;
 }
 
 function resolveNavRole(
@@ -60,28 +59,11 @@ function SidebarNavPlaceholder({ collapsed }: { collapsed: boolean }) {
 
 export function Sidebar({
   userRole,
-  collapsed: controlledCollapsed,
-  onToggleCollapse,
+  collapsed = false,
 }: SidebarProps) {
   const pathname = usePathname();
   const { user, isLoading } = useAuth();
   const effectiveRole = resolveNavRole(user?.role, userRole);
-  const [internalCollapsed, setInternalCollapsed] = useState(false);
-
-  useEffect(() => {
-    const match = document.cookie.match(/(?:^|; )kr_sidebar_collapsed=([^;]*)/);
-    if (match) setInternalCollapsed(match[1] === "true");
-  }, []);
-
-  const isCollapsed =
-    controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
-
-  const toggleCollapse = () => {
-    const next = !isCollapsed;
-    setInternalCollapsed(next);
-    document.cookie = `kr_sidebar_collapsed=${next}; path=/; max-age=31536000`;
-    onToggleCollapse?.();
-  };
 
   // Loading → neutral placeholder. No role (unauth/error) → empty (no privileged flash).
   const showPlaceholder = isLoading;
@@ -92,12 +74,11 @@ export function Sidebar({
       })).filter((section) => section.items.length > 0)
     : [];
 
-  if (isCollapsed) {
+  if (collapsed) {
     return (
       <CollapsedRail
         sections={showPlaceholder ? [] : visibleSections}
         pathname={pathname}
-        onExpand={toggleCollapse}
         showPlaceholder={showPlaceholder}
       />
     );
@@ -109,11 +90,10 @@ export function Sidebar({
       aria-label="Sidebar Navigation"
       data-collapsed="false"
     >
-      {/* Logo centered in space before the collapse button */}
-      <div className="relative shrink-0 border-b border-border bg-surface flex h-14 sm:h-16 items-center pl-2.5 pr-10">
+      <div className="shrink-0 border-b border-border bg-surface flex h-14 sm:h-16 items-center justify-center px-2.5">
         <Link
           href={routes.dashboard}
-          className="flex min-w-0 flex-1 items-center justify-center"
+          className="flex min-w-0 items-center justify-center"
           title="KR Workspace"
         >
           <img
@@ -122,15 +102,6 @@ export function Sidebar({
             className="h-10 w-auto max-w-full object-contain"
           />
         </Link>
-        <button
-          type="button"
-          onClick={toggleCollapse}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted hover:text-text h-8 w-8 inline-flex items-center justify-center rounded-lg hover:bg-bg transition-colors duration-200 cursor-pointer"
-          title="Collapse sidebar"
-          aria-label="Collapse sidebar"
-        >
-          <PanelLeftClose className="w-4 h-4" aria-hidden />
-        </button>
       </div>
 
       {showPlaceholder ? (
@@ -165,12 +136,10 @@ export function Sidebar({
 function CollapsedRail({
   sections,
   pathname,
-  onExpand,
   showPlaceholder = false,
 }: {
   sections: NavSection[];
   pathname: string;
-  onExpand: () => void;
   showPlaceholder?: boolean;
 }) {
   return (
@@ -244,18 +213,6 @@ function CollapsedRail({
           ))}
         </div>
       )}
-
-      <div className="shrink-0 border-t border-border p-2">
-        <button
-          type="button"
-          onClick={onExpand}
-          title="Expand sidebar"
-          aria-label="Expand sidebar"
-          className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:text-text hover:bg-bg transition-colors cursor-pointer"
-        >
-          <PanelLeftOpen className="h-4 w-4" aria-hidden />
-        </button>
-      </div>
     </aside>
   );
 }

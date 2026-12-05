@@ -28,7 +28,7 @@ function oauthHint(cfg: OAuthConfig | null) {
 }
 
 const fieldClass =
-  'w-full h-12 pl-11 pr-4 rounded-xl bg-white border border-[#E6E8EE] text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] transition-[border-color,box-shadow,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E32B2B]/35 focus-visible:border-[#E32B2B] autofill:shadow-[inset_0_0_0_1000px_white]';
+  'w-full h-12 pl-11 pr-4 rounded-xl bg-[#F8FAFC] border border-[#E6E8EE] text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] transition-[border-color,box-shadow,background-color] duration-200 ease-out hover:border-[#CBD5E1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E32B2B]/30 focus-visible:border-[#E32B2B] focus-visible:bg-white autofill:shadow-[inset_0_0_0_1000px_#F8FAFC]';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -204,15 +204,15 @@ export default function LoginPage() {
 
         <section className="flex items-center justify-center px-5 pb-10 pt-2 sm:px-8 lg:px-10 lg:py-14">
           <div className="w-full max-w-[420px] login-fade-up login-fade-up-delay-2">
-            <div className="rounded-3xl border border-white/12 bg-[#F7F8FA] p-7 shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:p-9 transition-transform duration-300 ease-out will-change-transform">
-              <div className="mb-7">
+            <div className="rounded-3xl border border-[#E6E8EE] bg-white p-7 shadow-[0_24px_64px_rgba(0,0,0,0.35)] sm:p-8 transition-transform duration-300 ease-out will-change-transform">
+              <div className="mb-6">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E32B2B]">
                   Sign in
                 </p>
                 <h2 className="mt-2 font-heading text-2xl font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[1.7rem]">
                   Welcome back
                 </h2>
-                <p className="mt-1.5 text-sm text-[#64748B]">{oauthHint(oauth)}</p>
+                <p className="mt-1.5 text-sm leading-snug text-[#64748B]">{oauthHint(oauth)}</p>
               </div>
 
               {error && (
@@ -223,7 +223,7 @@ export default function LoginPage() {
               )}
 
               {oauthEnabled && (
-                <div className="mb-6 space-y-3">
+                <div className="mb-5 space-y-2.5">
                   {googleEnabled && oauth && (
                     <GoogleSignInButton
                       clientId={oauth.googleClientId}
@@ -247,12 +247,12 @@ export default function LoginPage() {
                       disabled={busy}
                     />
                   )}
-                  <div className="relative py-1">
+                  <div className="relative py-2">
                     <div className="absolute inset-0 flex items-center">
                       <div className="w-full border-t border-[#E6E8EE]" />
                     </div>
                     <div className="relative flex justify-center text-[11px]">
-                      <span className="bg-[#F7F8FA] px-3 font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">
+                      <span className="bg-white px-3 font-semibold uppercase tracking-[0.12em] text-[#64748B]">
                         or email
                       </span>
                     </div>
@@ -324,13 +324,13 @@ export default function LoginPage() {
                   size="lg"
                   isLoading={phase === 'submitting'}
                   disabled={busy}
-                  className="mt-2 h-12 w-full rounded-xl text-[15px] font-bold tracking-wide shadow-[0_10px_28px_rgba(227,43,43,0.28)]"
+                  className="mt-1 h-12 w-full rounded-xl text-[15px] font-bold tracking-wide shadow-[0_8px_20px_rgba(227,43,43,0.22)]"
                 >
                   {phase === 'redirecting' ? 'Opening workspace…' : 'Sign in'}
                 </Button>
               </form>
 
-              <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-[#94A3B8]">
+              <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#64748B]">
                 <Shield className="h-3.5 w-3.5 text-[#16A34A]" />
                 <span>Secure httpOnly session cookie</span>
               </div>

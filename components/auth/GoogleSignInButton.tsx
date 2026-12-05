@@ -45,8 +45,31 @@ type Props = {
   disabled?: boolean;
 };
 
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
+      <path
+        fill="#FFC107"
+        d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"
+      />
+      <path
+        fill="#FF3D00"
+        d="M6.3 14.7l6.6 4.8C14.7 16.1 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.1 4 9.2 8.5 6.3 14.7z"
+      />
+      <path
+        fill="#4CAF50"
+        d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.2C29.2 35.3 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.1 39.4 16 44 24 44z"
+      />
+      <path
+        fill="#1976D2"
+        d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.1-3.5 5.5-6.5 6.6l.1.1 6.3 5.2C36.9 41.4 44 36 44 24c0-1.2-.1-2.3-.4-3.5z"
+      />
+    </svg>
+  );
+}
+
 export function GoogleSignInButton({ clientId, onCredential, onError, disabled }: Props) {
-  const buttonRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
   const callbackRef = useRef(onCredential);
   const errorRef = useRef(onError);
@@ -57,10 +80,10 @@ export function GoogleSignInButton({ clientId, onCredential, onError, disabled }
   }, [onCredential, onError]);
 
   useEffect(() => {
-    if (!scriptReady || !clientId || !buttonRef.current || disabled) return;
+    if (!scriptReady || !clientId || !hostRef.current || disabled) return;
     if (!window.google?.accounts?.id) return;
 
-    const el = buttonRef.current;
+    const el = hostRef.current;
     el.innerHTML = '';
 
     try {
@@ -86,7 +109,8 @@ export function GoogleSignInButton({ clientId, onCredential, onError, disabled }
         cancel_on_tap_outside: true,
       });
 
-      const width = Math.min(el.offsetWidth || 384, 400);
+      const parent = el.parentElement;
+      const width = Math.max(parent?.offsetWidth || el.offsetWidth || 384, 240);
       window.google.accounts.id.renderButton(el, {
         type: 'standard',
         theme: 'outline',
@@ -112,10 +136,25 @@ export function GoogleSignInButton({ clientId, onCredential, onError, disabled }
         onError={() => errorRef.current?.('Failed to load Google sign-in.')}
       />
       <div
-        ref={buttonRef}
-        className={`w-full flex justify-center min-h-[44px] ${disabled ? 'pointer-events-none opacity-60' : ''}`}
-        aria-label="Continue with Google"
-      />
+        className={`relative h-11 w-full overflow-hidden rounded-[10px] ${
+          disabled ? 'pointer-events-none opacity-60' : ''
+        }`}
+      >
+        {/* Visual twin matched to Microsoft button */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-0 flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#E6E8EE] bg-white text-sm font-semibold text-[#0F172A]"
+        >
+          <GoogleMark />
+          Continue with Google
+        </div>
+        {/* Real GIS control on top — invisible, still clickable */}
+        <div
+          ref={hostRef}
+          className="absolute inset-0 z-10 opacity-0 [&>div]:!h-full [&>div]:!w-full [&>div]:!max-w-none [&_iframe]:!h-full [&_iframe]:!min-h-11 [&_iframe]:!w-full"
+          aria-label="Continue with Google"
+        />
+      </div>
     </>
   );
 }
