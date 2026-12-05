@@ -1023,9 +1023,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         {m.label}
                       </p>
                       <p
-                        className={`mt-1 font-bold text-text tabular-nums tracking-tight leading-snug truncate ${
-                          m.valueClass || 'text-xl sm:text-2xl font-mono'
-                        }`}
+                        className="mt-1 font-bold text-text tabular-nums tracking-tight leading-snug truncate text-xl sm:text-2xl font-mono"
                         title={String(m.value)}
                       >
                         {m.value}
