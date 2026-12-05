@@ -122,7 +122,7 @@ export function StageOnboarding({
             <p className="text-sm font-semibold text-text">{projectName}</p>
           )}
           <p className="text-xs text-muted">
-            {engagement.engagement_kind === 'amc_only' ? 'AMC only' : 'Full project'}
+            {engagement.engagement_kind === 'amc_only' ? 'MIN only' : 'Full project'}
             {engagement.notes ? ` · ${engagement.notes}` : ''}
           </p>
         </div>
@@ -177,7 +177,7 @@ export function StageOnboarding({
               <span>
                 From earlier stages: total ₹{pipelineHintTotal.toLocaleString('en-IN')}
                 {pipelineHintAdvance > 0 ? ` · advance ₹${pipelineHintAdvance.toLocaleString('en-IN')}` : ''}
-                {pipelineHintAmc > 0 ? ` · AMC ₹${pipelineHintAmc.toLocaleString('en-IN')}/mo` : ''}
+                {pipelineHintAmc > 0 ? ` · MIN ₹${pipelineHintAmc.toLocaleString('en-IN')}/mo` : ''}
               </span>
               <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={applyPipelinePrefill}>
                 Use these figures
@@ -204,7 +204,7 @@ export function StageOnboarding({
             {[
               ['Balance', `₹${balanceRupees.toLocaleString('en-IN')}`],
               ['Advance invoice', advanceNow > 0 ? `₹${advanceNow.toLocaleString('en-IN')} · due in 5 days` : 'None'],
-              ['Maintenance', amcNow > 0 ? `₹${amcNow.toLocaleString('en-IN')}/mo` : 'None'],
+              ['MIN', amcNow > 0 ? `₹${amcNow.toLocaleString('en-IN')}/mo` : 'None'],
               ['Goes to', 'Project · Invoices'],
             ].map(([label, value]) => (
               <div key={label} className="rounded-lg bg-bg border border-border px-3 py-2">

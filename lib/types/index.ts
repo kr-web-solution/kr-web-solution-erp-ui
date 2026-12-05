@@ -164,8 +164,12 @@ export interface Project {
   development_days?: number | null;
   advance_paise?: number | null;
   balance_paise?: number | null;
-  invoiced_paise?: number | null; // Project invoices subtots (ex-GST)
-  remaining_paise?: number | null; // budget - invoiced
+  invoiced_paise?: number | null; // Development invoices subtots (ex-GST)
+  remaining_paise?: number | null; // Still to bill: budget - invoiced
+  paid_paise?: number | null; // Money received on project invoices
+  outstanding_paise?: number | null; // Balance due: unpaid (dev + MIN)
+  outstanding_development_paise?: number | null; // Unpaid project / development share
+  outstanding_maintenance_paise?: number | null; // Unpaid monthly maintenance (MIN) share
   advance_invoice_id?: string | null;
   balance_invoice_id?: string | null;
   go_live_at?: string | null;

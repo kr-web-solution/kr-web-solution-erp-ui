@@ -1140,7 +1140,7 @@ export default function SettingsCompanyPage() {
                     {(
                       [
                         ['custom_dev', 'Custom development'],
-                        ['amc', 'AMC / Maintenance'],
+                        ['amc', 'Monthly maintenance (MIN)'],
                         ['hosting', 'Hosting'],
                         ['licensing', 'Licensing'],
                         ['services', 'Services'],

@@ -279,7 +279,7 @@ export function InvoiceEditor({
   };
   const amcStart = coverageStart || today;
   const amcEnd = addMonthsMinusDay(issueDate || amcStart, safeMonths);
-  const amcDescription = `Maintenance ${prettyDate(issueDate || amcStart)} – ${prettyDate(amcEnd)} (${safeMonths} month${safeMonths === 1 ? '' : 's'})`;
+  const amcDescription = `MIN ${prettyDate(issueDate || amcStart)} – ${prettyDate(amcEnd)} (${safeMonths} month${safeMonths === 1 ? '' : 's'})`;
   const lineEdited = useRef(false);
   const dateEdited = useRef(false);
   const notesEdited = useRef(false);
@@ -288,7 +288,7 @@ export function InvoiceEditor({
     if (!isMaintenance || isEdit) return;
     const start = dateEdited.current ? issueDate || amcStart : amcStart;
     const end = addMonthsMinusDay(start, safeMonths);
-    const desc = `Maintenance ${prettyDate(start)} – ${prettyDate(end)} (${safeMonths} month${safeMonths === 1 ? '' : 's'})`;
+    const desc = `MIN ${prettyDate(start)} – ${prettyDate(end)} (${safeMonths} month${safeMonths === 1 ? '' : 's'})`;
     if (!lineEdited.current) {
       setItems([
         {
@@ -305,7 +305,7 @@ export function InvoiceEditor({
     }
     if (!notesEdited.current) {
       setNotes(
-        `Maintenance for ${safeMonths} month${safeMonths === 1 ? '' : 's'} (${prettyDate(start)} to ${prettyDate(end)}).`
+        `MIN for ${safeMonths} month${safeMonths === 1 ? '' : 's'} (${prettyDate(start)} to ${prettyDate(end)}).`
       );
     }
   }, [isMaintenance, safeMonths, monthlyRatePaise, amcStart, issueDate, isEdit]);
@@ -740,7 +740,7 @@ export function InvoiceEditor({
                   }}
                 >
                   <option value="custom_dev">Development (KRWS-DEV)</option>
-                  <option value="amc">Maintenance (KRWS-MNT)</option>
+                  <option value="amc">Monthly maintenance / MIN (KRWS-MNT)</option>
                   <option value="hosting">Hosting (KRWS-HST)</option>
                   <option value="services">Services (KRWS-SVC)</option>
                   <option value="licensing">Licensing (KRWS-LIC)</option>

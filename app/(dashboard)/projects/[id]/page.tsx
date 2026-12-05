@@ -29,7 +29,6 @@ import {
   Pencil,
   X,
   IndianRupee,
-  CalendarDays,
   Users,
   Building2,
   Check,
@@ -663,20 +662,20 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         covers_from: amcDate,
         covers_to: coversTo,
         monthly_rate_paise: Math.round(rate * 100),
-        notes: `AMC ${amcDate} to ${coversTo} (${months} month${months === 1 ? '' : 's'})`,
+        notes: `MIN ${amcDate} to ${coversTo} (${months} month${months === 1 ? '' : 's'})`,
         items: [
           {
-            description: `AMC ${amcDate} – ${coversTo} (${months} month${months === 1 ? '' : 's'})`,
+            description: `MIN ${amcDate} – ${coversTo} (${months} month${months === 1 ? '' : 's'})`,
             quantity: 1,
             unit_rate_paise: amountPaise,
           },
         ],
       });
       setAmcInvoiceOpen(false);
-      toast.success(`Maintenance invoice ${created.invoice_number} created`);
+      toast.success(`MIN invoice ${created.invoice_number} created`);
       await fetchProjectData();
     } catch (err: any) {
-      toast.error(err?.message || 'Could not create the maintenance invoice');
+      toast.error(err?.message || 'Could not create the MIN invoice');
     } finally {
       setInvoiceActionBusy(null);
     }
@@ -722,6 +721,19 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     project.remaining_paise ?? Math.max(totalBudgetPaise - totalInvoicedPaise, 0);
   const agreedTotal = money?.development?.agreed_total ?? totalBudgetPaise;
   const balanceLeft = money?.development?.remaining_to_invoice ?? remainingPaise;
+  const unpaidDev = money?.development?.outstanding ?? 0;
+  const unpaidAmc = money?.maintenance?.outstanding ?? 0;
+  const unpaidDue = unpaidDev + unpaidAmc;
+  const moneyReceived =
+    (money?.development?.total_paid ?? 0) + (money?.maintenance?.total_paid ?? 0);
+  const unpaidHint =
+    unpaidDue <= 0
+      ? 'No unpaid amount'
+      : unpaidDev > 0 && unpaidAmc > 0
+        ? `Project ₹${(unpaidDev / 100).toLocaleString('en-IN')} + MIN ₹${(unpaidAmc / 100).toLocaleString('en-IN')}`
+        : unpaidAmc > 0
+          ? `MIN · received ₹${(moneyReceived / 100).toLocaleString('en-IN')}`
+          : `Project bill · received ₹${(moneyReceived / 100).toLocaleString('en-IN')}`;
 
   return (
     <div className="w-full min-w-0 space-y-5 pb-12">
@@ -760,7 +772,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 {isMaintenanceActive && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-info-tint text-info border border-info/20">
                     <Zap className="w-3 h-3" />
-                    Monthly maintenance
+                    MIN
                   </span>
                 )}
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-bg text-text border border-border">
@@ -768,7 +780,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 </span>
                 {linkedEngagement?.amc_active && (
                   <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-yellow-tint text-brand-text-on-yellow border border-brand-yellow-400/40">
-                    AMC
+                    MIN
                   </span>
                 )}
               </div>
@@ -964,28 +976,28 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     tone: 'bg-brand-red-tint text-brand-red-500',
                   },
                   {
-                    label: 'Balance to invoice',
+                    label: 'Still to bill',
                     value: `₹${(balanceLeft / 100).toLocaleString('en-IN')}`,
                     caption:
-                      balanceLeft > 0 ? 'Still to invoice' : 'Fully invoiced',
+                      balanceLeft > 0 ? 'Project bill not raised yet' : 'Project fully billed',
                     icon: <FileText className="w-4 h-4" />,
                     tone:
                       balanceLeft > 0
+                        ? 'bg-brand-yellow-tint text-brand-text-on-yellow'
+                        : 'bg-success-tint text-success',
+                  },
+                  {
+                    label: 'Balance due',
+                    value: `₹${(unpaidDue / 100).toLocaleString('en-IN')}`,
+                    caption: unpaidHint,
+                    icon: <IndianRupee className="w-4 h-4" />,
+                    tone:
+                      unpaidDue > 0
                         ? 'bg-danger-tint text-danger'
                         : 'bg-success-tint text-success',
                   },
                   {
-                    label: 'Delivery phase',
-                    value: deliveryPhaseLabel,
-                    caption: project.development_days
-                      ? `${project.development_days} development days`
-                      : 'Timeline not set',
-                    icon: <CalendarDays className="w-4 h-4" />,
-                    tone: 'bg-brand-yellow-tint text-brand-text-on-yellow',
-                    valueClass: 'text-lg sm:text-xl',
-                  },
-                  {
-                    label: 'Maintenance',
+                    label: 'MIN',
                     value:
                       project.maintenance_status === 'none'
                         ? 'None'
@@ -1297,7 +1309,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                     <div className="border-t border-border pt-4 space-y-3">
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <p className="text-sm font-bold text-text">Go Live & AMC</p>
+                          <p className="text-sm font-bold text-text">Go Live & MIN</p>
                           <p className="text-[11px] text-muted mt-0.5">
                             {project.go_live_at
                               ? `Live since ${project.go_live_at}`
@@ -1313,13 +1325,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                               : 'bg-neutral text-muted'
                           }`}
                         >
-                          {project.go_live_at ? 'Live' : isMaintenanceActive ? 'Ready' : 'No AMC'}
+                          {project.go_live_at ? 'Live' : isMaintenanceActive ? 'Ready' : 'No MIN'}
                         </span>
                       </div>
 
                       {money?.maintenance?.paid_through ? (
                         <p className="text-[11px] text-text">
-                          Maintenance paid
+                          MIN paid
                           {money.maintenance.paid_months
                             ? ` for ${money.maintenance.paid_months} month${money.maintenance.paid_months === 1 ? '' : 's'}`
                             : ''}
@@ -1331,13 +1343,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                         </p>
                       ) : money?.maintenance?.billed_through ? (
                         <p className="text-[11px] text-muted">
-                          Maintenance invoiced through{' '}
+                          MIN invoiced through{' '}
                           {formatIsoDate(money.maintenance.billed_through)}. Automatic monthly emails
                           stay off until {formatIsoDate(money.maintenance.next_billing_date)}.
                         </p>
                       ) : project.maintenance_status !== 'none' ? (
                         <p className="text-[11px] text-muted">
-                          Monthly maintenance is set. Create a maintenance invoice for the months the
+                          Monthly maintenance (MIN) is set. Create a MIN invoice for the months the
                           client pays. Automatic emails start after that period.
                         </p>
                       ) : null}
@@ -1441,10 +1453,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                           ? ' · Balance'
                           : inv.invoice_type === 'late_fee'
                           ? ' · Late Fee'
-                          : inv.invoice_type === 'maintenance'
+                          : inv.invoice_type === 'maintenance' || inv.invoice_type === 'amc'
                           ? inv.notes?.includes('Pro-rata')
-                            ? ' · AMC pro-rata'
-                            : ' · Maintenance'
+                            ? ' · MIN pro-rata'
+                            : ' · MIN'
                           : ''}
                       </div>
                     </div>
@@ -1538,10 +1550,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               applyStatusChange(pendingStatusChange, true);
             }
           }}
-          title="Pause Monthly Maintenance?"
-          message="This project currently has an active recurring monthly maintenance schedule. Would you like to pause the maintenance plan along with stopping the project?"
-          confirmLabel="Pause Maintenance"
-          cancelLabel="Keep Maintenance Active"
+          title="Pause monthly maintenance (MIN)?"
+          message="This project currently has an active MIN schedule. Would you like to pause MIN along with stopping the project?"
+          confirmLabel="Pause MIN"
+          cancelLabel="Keep MIN active"
           variant="danger"
         />
       )}
@@ -1589,7 +1601,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
         isOpen={amcInvoiceOpen}
         onClose={() => setAmcInvoiceOpen(false)}
         size="sm"
-        title="Maintenance invoice"
+        title="MIN invoice"
         footer={
           <>
             <Button variant="ghost" size="sm" onClick={() => setAmcInvoiceOpen(false)}>Cancel</Button>

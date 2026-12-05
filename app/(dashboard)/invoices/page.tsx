@@ -516,7 +516,7 @@ function InvoicesListInner() {
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
-            GST bills, monthly AMC invoices, and payment tracking.
+            GST bills, monthly maintenance (MIN) invoices, and payment tracking.
           </p>
         </div>
 
@@ -585,7 +585,7 @@ function InvoicesListInner() {
           tabs={[
             { id: 'invoices', label: 'All invoices', count: totalAll },
             ...(isFounder
-              ? [{ id: 'recurring', label: 'Monthly AMC plans', count: recurringList.length }]
+              ? [{ id: 'recurring', label: 'MIN plans', count: recurringList.length }]
               : []),
           ]}
           activeTab={topTab}

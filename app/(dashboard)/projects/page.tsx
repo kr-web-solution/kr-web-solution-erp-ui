@@ -299,7 +299,7 @@ export default function ProjectsPage() {
   // Export CSV
   const handleExportCSV = () => {
     if (!filteredProjects.length) return;
-    const headers = ['ID', 'Name', 'Client', 'Status', 'Start Date', 'End Date', 'Budget (INR)', 'Maintenance'];
+    const headers = ['ID', 'Name', 'Client', 'Status', 'Start Date', 'End Date', 'Budget (INR)', 'MIN'];
     const rows = filteredProjects.map((p) => [
       p.id,
       `"${p.name.replace(/"/g, '""')}"`,
@@ -355,7 +355,7 @@ export default function ProjectsPage() {
     },
     {
       key: 'maintenance_status',
-      header: 'Maintenance',
+      header: 'MIN',
       render: (row: Project) => {
         if (!row.maintenance_status || row.maintenance_status === 'none') {
           return <span className="text-xs text-subtle">—</span>;
@@ -409,19 +409,60 @@ export default function ProjectsPage() {
             ),
           },
           {
-            key: 'remaining_paise' as keyof Project,
-            header: 'Remaining',
+            key: 'outstanding_paise' as keyof Project,
+            header: 'Balance due',
             sortable: true,
-            render: (row: Project) => (
-              <div className="text-xs font-mono tabular-nums">
-                <div className="font-semibold text-text">
-                  ₹{((row.remaining_paise ?? Math.max((row.budget_paise || 0) - (row.invoiced_paise || 0), 0)) / 100).toLocaleString('en-IN')}
+            render: (row: Project) => {
+              const outstanding =
+                row.outstanding_paise ??
+                Math.max((row.budget_paise || 0) - (row.paid_paise || 0), 0);
+              const paid = row.paid_paise || 0;
+              const stillToBill =
+                row.remaining_paise ??
+                Math.max((row.budget_paise || 0) - (row.invoiced_paise || 0), 0);
+              const dueDev = row.outstanding_development_paise || 0;
+              const dueAmc = row.outstanding_maintenance_paise || 0;
+              const inr = (paise: number) =>
+                `₹${(paise / 100).toLocaleString('en-IN')}`;
+
+              let dueHint = '';
+              if (outstanding > 0) {
+                if (dueDev > 0 && dueAmc > 0) {
+                  dueHint = `project ${inr(dueDev)} + MIN ${inr(dueAmc)}`;
+                } else if (dueAmc > 0) {
+                  dueHint = `MIN ${inr(dueAmc)}`;
+                } else if (dueDev > 0) {
+                  dueHint = `project bill ${inr(dueDev)}`;
+                } else {
+                  dueHint = 'unpaid invoices';
+                }
+              }
+
+              return (
+                <div className="text-xs font-mono tabular-nums">
+                  <div
+                    className={`font-semibold ${
+                      outstanding > 0 ? 'text-danger' : 'text-success'
+                    }`}
+                  >
+                    {inr(outstanding)}
+                  </div>
+                  {dueHint ? (
+                    <div className="text-[10px] text-muted normal-case font-sans">
+                      {dueHint}
+                    </div>
+                  ) : null}
+                  <div className="text-[10px] text-muted">
+                    received {inr(paid)}
+                  </div>
+                  {stillToBill > 0 && (
+                    <div className="text-[10px] text-muted">
+                      still to bill {inr(stillToBill)} (project)
+                    </div>
+                  )}
                 </div>
-                <div className="text-[10px] text-muted">
-                  invoiced ₹{((row.invoiced_paise || 0) / 100).toLocaleString('en-IN')}
-                </div>
-              </div>
-            ),
+              );
+            },
           },
         ]
       : []),
@@ -489,7 +530,7 @@ export default function ProjectsPage() {
             </span>
           </div>
           <p className="text-sm text-muted mt-1">
-            Client work, team assignments, milestones, and monthly AMC.
+            Client work, team assignments, milestones, and monthly maintenance (MIN).
           </p>
         </div>
 
@@ -685,7 +726,7 @@ export default function ProjectsPage() {
                   {isMaintenanceActive && (
                     <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-info-tint text-info border border-blue-200">
                       <Zap className="w-3 h-3 text-info" />
-                      <span>Monthly Maintenance Active</span>
+                      <span>MIN active</span>
                     </div>
                   )}
 

@@ -34,7 +34,7 @@ const PROJECT_STATUS: Record<string, BadgeConfig> = {
   completed: { label: 'Completed', bg: 'bg-info-tint', text: 'text-info', border: 'border-info/20', dot: 'bg-info' },
   active: { label: 'Active', bg: 'bg-success-tint', text: 'text-success', border: 'border-success/20', dot: 'bg-success' },
   lost: { label: 'Lost', bg: 'bg-neutral', text: 'text-muted', border: 'border-border', dot: 'bg-muted' },
-  maintenance: { label: 'On AMC', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
+  maintenance: { label: 'MIN', bg: 'bg-brand-yellow-tint', text: 'text-brand-text-on-yellow', border: 'border-brand-yellow-400/30', dot: 'bg-brand-yellow-400' },
 };
 
 const INVOICE_STATUS: Record<string, BadgeConfig> = {

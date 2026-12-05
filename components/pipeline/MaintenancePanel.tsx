@@ -30,7 +30,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
   if (mode === 'worker') {
     return (
       <div className="rounded-xl border border-border p-4 text-sm text-muted">
-        AMC status:{' '}
+        MIN status:{' '}
         <strong className="text-text">{active ? 'Active' : 'Not active'}</strong>
         {engagement.warranty_ends_on && (
           <p className="mt-2 text-xs">Warranty ends: {engagement.warranty_ends_on}</p>
@@ -43,7 +43,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
     return (
       <div className="rounded-xl border border-border bg-[#F8F9FB] p-4 space-y-2">
         <p className="text-sm font-semibold text-text">
-          {active ? 'Maintenance plan active' : 'No active maintenance plan'}
+          {active ? 'MIN plan active' : 'No active MIN plan'}
         </p>
         {engagement.warranty_ends_on && (
           <p className="text-xs text-muted">Warranty until {engagement.warranty_ends_on}</p>
@@ -58,7 +58,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-[#FEF6D8] bg-[#FFFCED] p-3 text-xs text-brand-text-on-yellow">
-        <strong>Handover</strong> (phase 13) can include warranty. <strong>Maintenance</strong> (phase 14) is the ongoing support retainer.
+        <strong>Handover</strong> (phase 13) can include warranty. <strong>MIN</strong> (phase 14) is ongoing monthly maintenance.
       </div>
 
       {engagement.recurring ? (
@@ -74,7 +74,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
             {engagement.recurring.active ? (
               <>
                 <Button size="sm" variant="secondary" isLoading={busy} onClick={async () => { setBusy(true); try { await onPause?.(false); } finally { setBusy(false); } }}>
-                  Pause AMC
+                  Pause MIN
                 </Button>
                 <Button size="sm" variant="secondary" isLoading={busy} onClick={async () => { setBusy(true); try { await onPause?.(true); } finally { setBusy(false); } }}>
                   Pause & complete
@@ -82,7 +82,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
               </>
             ) : (
               <Button size="sm" variant="primary" isLoading={busy} onClick={async () => { setBusy(true); try { await onResume?.(); } finally { setBusy(false); } }}>
-                Resume AMC
+                Resume MIN
               </Button>
             )}
           </div>
@@ -114,7 +114,7 @@ export function MaintenancePanel({ engagement, mode, onEnable, onPause, onResume
               }
             }}
           >
-            Enable AMC retainer
+            Enable monthly maintenance (MIN)
           </Button>
         </div>
       )}

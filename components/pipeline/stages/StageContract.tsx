@@ -39,7 +39,7 @@ export function StageContract({
     <StageShell
       eyebrow="Stage 04"
       title="Contract & Advance Payment"
-      description="Link the client and capture quoted / advance estimates. Invoicing and AMC are confirmed when converting to a Project."
+      description="Link the client and capture quoted / advance estimates. Invoicing and monthly maintenance (MIN) are confirmed when converting to a Project."
       accent="green"
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

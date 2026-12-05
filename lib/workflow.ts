@@ -131,7 +131,7 @@ export const PIPELINE_STAGES: PipelineStageDef[] = [
   {
     number: 14,
     key: 'maintenance',
-    name: 'Maintenance & Continuous Improvement',
+    name: 'MIN & Continuous Improvement',
     client_label: 'Ongoing support',
     client_message: 'Your product is live and under continuous maintenance and improvement.',
     deliverable: 'Maintained Product',
