@@ -182,7 +182,7 @@ export default function ClientsPage() {
       ? [
           {
             key: 'outstanding' as keyof Client,
-            header: 'Outstanding Balance',
+            header: 'Balance due',
             sortable: true,
             render: (row: Client) => {
               const bal = row.outstanding_paise || 0;

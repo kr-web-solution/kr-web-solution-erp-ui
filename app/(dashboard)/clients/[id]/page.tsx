@@ -189,9 +189,17 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
   }, [invoices]);
 
   const outstandingBalancePaise = useMemo(() => {
-    return invoices
-      .filter((inv) => inv.status === 'sent' || inv.status === 'overdue')
-      .reduce((sum, inv) => sum + (inv.total_paise || 0), 0);
+    return invoices.reduce((sum, inv) => {
+      const status = inv.status || '';
+      const itype = inv.invoice_type || '';
+      if (['cancelled', 'void'].includes(status)) return sum;
+      if (['credit_note', 'debit_note', 'late_fee'].includes(itype)) return sum;
+      const total = inv.total_paise || 0;
+      let paid = inv.amount_paid_paise || 0;
+      if (status === 'paid' && paid <= 0 && total > 0) paid = total;
+      paid = total > 0 ? Math.max(0, Math.min(paid, total)) : Math.max(0, paid);
+      return sum + Math.max(total - paid, 0);
+    }, 0);
   }, [invoices]);
 
   if (isLoading) {
@@ -337,11 +345,15 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
           />
 
           <KpiCard
-            label="Outstanding Balance"
+            label="Balance due"
             value={`₹${(outstandingBalancePaise / 100).toLocaleString('en-IN')}`}
             variant={outstandingBalancePaise > 0 ? 'crimson' : 'green'}
             icon={<AlertCircle className="w-5 h-5" />}
-            caption={outstandingBalancePaise > 0 ? 'Receivables pending payment' : 'No overdue balance'}
+            caption={
+              outstandingBalancePaise > 0
+                ? 'Unpaid on active invoices'
+                : 'Nothing unpaid'
+            }
           />
 
           <KpiCard
