@@ -1,5 +1,7 @@
 import {
   User,
+  SessionUser,
+  SessionProfile,
   Client,
   Lead,
   Project,
@@ -15,6 +17,7 @@ import {
   EmailTemplate,
   GstRegistration,
   DashboardSummary,
+  DashboardBadges,
   EngagementDetail,
   EngagementDocument,
   EngagementListItem,
@@ -34,6 +37,7 @@ import {
   PayslipPreview,
   StaffDocument,
   StaffHome,
+  StaffAdminHome,
   StaffInbox,
   StaffProfile,
   WorkTask,
@@ -53,6 +57,7 @@ export type InvoiceListParams = ListQueryParams & {
   client_id?: string;
   project_id?: string;
   include_counts?: boolean;
+  include_recurring?: boolean;
 };
 
 export type InvoiceMoneyTotals = {
@@ -64,6 +69,23 @@ export type InvoiceMoneyTotals = {
 export type InvoiceListResponse = PaginatedResponse<Invoice> & {
   status_counts?: Record<string, number>;
   money_totals?: InvoiceMoneyTotals;
+  recurring?: RecurringInvoice[];
+};
+
+export type InvoiceEditorBootstrap = {
+  clients: OptionsResponse;
+  projects: Project[];
+  company_settings: CompanySettings | null;
+  invoice?: Invoice | null;
+};
+
+export type ProjectListResponse = {
+  items: Project[];
+  client_options?: OptionsResponse;
+};
+
+export type LeadDetail = Lead & {
+  entity_notes: Note[];
 };
 
 export type ClientListParams = ListQueryParams;
@@ -333,7 +355,7 @@ export async function apiClient<T>(
 
 export const authApi = {
   login: async (credentials: { email: string; password: string }) => {
-    const res = await apiClient<{ access_token: string; token_type: string; user: User }>(
+    const res = await apiClient<{ access_token: string; token_type: string; user: SessionUser }>(
       '/api/v1/auth/login',
       { method: 'POST', body: JSON.stringify(credentials) }
     );
@@ -344,7 +366,7 @@ export const authApi = {
   },
 
   loginWithGoogle: async (idToken: string) => {
-    const res = await apiClient<{ access_token: string; token_type: string; user: User }>(
+    const res = await apiClient<{ access_token: string; token_type: string; user: SessionUser }>(
       '/api/v1/auth/google',
       { method: 'POST', body: JSON.stringify({ id_token: idToken }) }
     );
@@ -355,7 +377,7 @@ export const authApi = {
   },
 
   loginWithMicrosoft: async (idToken: string) => {
-    const res = await apiClient<{ access_token: string; token_type: string; user: User }>(
+    const res = await apiClient<{ access_token: string; token_type: string; user: SessionUser }>(
       '/api/v1/auth/microsoft',
       { method: 'POST', body: JSON.stringify({ id_token: idToken }) }
     );
@@ -371,10 +393,13 @@ export const authApi = {
   },
 
   me: () =>
-    apiClient<User>('/api/v1/auth/me', { method: 'GET', cache: 'no-store' }),
+    apiClient<SessionUser>('/api/v1/auth/me', { method: 'GET', cache: 'no-store' }),
+
+  getProfile: () =>
+    apiClient<SessionProfile>('/api/v1/auth/me/profile', { method: 'GET', cache: 'no-store' }),
 
   updateMe: (data: { full_name?: string; password?: string; current_password?: string }) =>
-    apiClient<User>('/api/v1/auth/me', {
+    apiClient<SessionUser>('/api/v1/auth/me', {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
@@ -385,7 +410,7 @@ export const authApi = {
     designation?: string;
     department?: string;
   }) =>
-    apiClient<User>('/api/v1/auth/me/profile', {
+    apiClient<SessionUser>('/api/v1/auth/me/profile', {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
@@ -423,6 +448,9 @@ export const dashboardApi = {
     apiClient<DashboardSummary>(`/api/v1/dashboard?period=${encodeURIComponent(period)}`, {
       cache: 'no-store',
     }),
+
+  getBadges: () =>
+    apiClient<DashboardBadges>('/api/v1/dashboard/badges', { cache: 'no-store' }),
 };
 
 export const clientsApi = {
@@ -449,6 +477,14 @@ export const clientsApi = {
 
   get: (id: string) =>
     apiClient<Client>(`/api/v1/clients/${id}`, { cache: 'no-store' }),
+
+  getScreen: (id: string) =>
+    apiClient<{
+      client: Client;
+      projects: Project[];
+      invoices: Invoice[];
+      notes: Note[];
+    }>(`/api/v1/clients/${id}/screen`, { cache: 'no-store' }),
 
   create: (data: Partial<Client>) =>
     apiClient<Client>('/api/v1/clients', {
@@ -508,7 +544,7 @@ export const leadsApi = {
     ),
 
   get: (id: string) =>
-    apiClient<Lead>(`/api/v1/leads/${id}`, { cache: 'no-store' }),
+    apiClient<LeadDetail>(`/api/v1/leads/${id}`, { cache: 'no-store' }),
 
   create: (data: Partial<Lead>) =>
     apiClient<Lead>('/api/v1/leads', {
@@ -537,44 +573,66 @@ export const leadsApi = {
     ),
 };
 
+export type ProjectMoneySummary = {
+  development: {
+    agreed_total: number;
+    advance_agreed: number;
+    advance_invoiced: number;
+    advance_paid: number;
+    total_invoiced: number;
+    total_paid: number;
+    gst_invoiced: number;
+    remaining_to_invoice: number;
+    outstanding: number;
+  } | null;
+  maintenance: {
+    monthly_rate: number;
+    total_invoiced: number;
+    total_paid: number;
+    gst_invoiced: number;
+    outstanding: number;
+    billed_through: string | null;
+    paid_through: string | null;
+    paid_from: string | null;
+    paid_months: number;
+    next_billing_date: string | null;
+  } | null;
+  variance: { development?: string[] } | null;
+};
+
 export const projectsApi = {
-  list: (status?: string) => {
-    const params = new URLSearchParams();
-    if (status && status !== 'all') params.set('status', status);
-    const query = params.toString() ? `?${params.toString()}` : '';
-    return apiClient<Project[]>(`/api/v1/projects${query}`, { cache: 'no-store' });
+  list: (params?: { status?: string; include_client_options?: boolean }) => {
+    const status = typeof params === 'string' ? params : params?.status;
+    const include_client_options =
+      typeof params === 'object' && params?.include_client_options === true;
+    return apiClient<ProjectListResponse>(
+      `/api/v1/projects${buildListQuery({
+        status: status && status !== 'all' ? status : undefined,
+        include_client_options,
+      })}`,
+      { cache: 'no-store' }
+    );
   },
 
   get: (id: string) =>
     apiClient<Project>(`/api/v1/projects/${id}`, { cache: 'no-store' }),
 
   money: (id: string) =>
+    apiClient<ProjectMoneySummary>(`/api/v1/projects/${id}/money`, { cache: 'no-store' }),
+
+  getScreen: (
+    id: string,
+    include = 'money,engagement,invoices'
+  ) =>
     apiClient<{
-      development: {
-        agreed_total: number;
-        advance_agreed: number;
-        advance_invoiced: number;
-        advance_paid: number;
-        total_invoiced: number;
-        total_paid: number;
-        gst_invoiced: number;
-        remaining_to_invoice: number;
-        outstanding: number;
-      } | null;
-      maintenance: {
-        monthly_rate: number;
-        total_invoiced: number;
-        total_paid: number;
-        gst_invoiced: number;
-        outstanding: number;
-        billed_through: string | null;
-        paid_through: string | null;
-        paid_from: string | null;
-        paid_months: number;
-        next_billing_date: string | null;
-      } | null;
-      variance: { development?: string[] } | null;
-    }>(`/api/v1/projects/${id}/money`, { cache: 'no-store' }),
+      project: Project;
+      money: ProjectMoneySummary | null;
+      engagement: EngagementDetail | EngagementListItem | null;
+      invoices: Invoice[] | null;
+    }>(
+      `/api/v1/projects/${id}/screen?include=${encodeURIComponent(include)}`,
+      { cache: 'no-store' }
+    ),
 
   create: (data: {
     name: string;
@@ -866,10 +924,19 @@ export const invoicesApi = {
         client_id: normalized.client_id,
         project_id: normalized.project_id,
         include_counts: normalized.include_counts,
+        include_recurring: normalized.include_recurring,
       })}`,
       { cache: 'no-store' }
     );
   },
+
+  editorBootstrap: (invoiceId?: string) =>
+    apiClient<InvoiceEditorBootstrap>(
+      `/api/v1/invoices/editor-bootstrap${buildListQuery({
+        invoice_id: invoiceId,
+      })}`,
+      { cache: 'no-store' }
+    ),
 
   options: (params?: {
     search?: string;
@@ -1151,6 +1218,16 @@ export const notesApi = {
 export const settingsApi = {
   get: () =>
     apiClient<CompanySettings>('/api/v1/settings', { cache: 'no-store' }),
+
+  getScreen: () =>
+    apiClient<{
+      settings: CompanySettings;
+      users: User[];
+      templates: EmailTemplate[];
+      client_options: OptionsResponse;
+      lead_options: OptionsResponse;
+      audit: AuditLogEntry[];
+    }>('/api/v1/settings/screen', { cache: 'no-store' }),
 
   update: (data: Partial<CompanySettings>) =>
     apiClient<CompanySettings>('/api/v1/settings', {
@@ -1457,6 +1534,9 @@ async function openStaffBinary(path: string) {
 
 export const staffApi = {
   home: () => apiClient<StaffHome>('/api/v1/staff/me', { cache: 'no-store' }),
+
+  adminHome: () =>
+    apiClient<StaffAdminHome>('/api/v1/staff/admin-home', { cache: 'no-store' }),
 
   list: () => apiClient<StaffProfile[]>('/api/v1/staff', { cache: 'no-store' }),
 

@@ -89,20 +89,16 @@ function InvoicesListInner() {
     setIsLoading(true);
     setError(null);
     try {
-      const [invRes, recurring] = await Promise.all([
-        invoicesApi.list({
-          status: statusTab === 'all' ? undefined : statusTab,
-          page,
-          page_size: pageSize,
-          search: debouncedSearch || undefined,
-          sort_by: sortBy || 'created_at',
-          sort_order: sortOrder,
-          include_counts: true,
-        }),
-        isPrivileged(user?.role)
-          ? invoicesApi.listRecurring().catch(() => [])
-          : Promise.resolve([]),
-      ]);
+      const invRes = await invoicesApi.list({
+        status: statusTab === 'all' ? undefined : statusTab,
+        page,
+        page_size: pageSize,
+        search: debouncedSearch || undefined,
+        sort_by: sortBy || 'created_at',
+        sort_order: sortOrder,
+        include_counts: true,
+        include_recurring: isPrivileged(user?.role),
+      });
       setInvoices(invRes.items);
       setPagination(invRes.pagination);
       if (invRes.status_counts) {
@@ -111,7 +107,7 @@ function InvoicesListInner() {
       if (invRes.money_totals) {
         setMoneyTotals(invRes.money_totals);
       }
-      setRecurringList(recurring);
+      setRecurringList(invRes.recurring ?? []);
     } catch (err: any) {
       setError(err?.message || 'Failed to fetch invoices.');
     } finally {

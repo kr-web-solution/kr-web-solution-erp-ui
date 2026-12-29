@@ -70,12 +70,9 @@ export default function LeadDetailPage({ params }: { params: Promise<{ id: strin
     setIsLoading(true);
     setError(null);
     try {
-      const [leadData, notesList] = await Promise.all([
-        leadsApi.get(leadId),
-        notesApi.list('lead', leadId),
-      ]);
+      const leadData = await leadsApi.get(leadId);
       setLead(leadData);
-      setNotes(notesList);
+      setNotes(leadData.entity_notes ?? []);
       setProjectName(`${leadData.company || leadData.name} Implementation`);
     } catch (err: any) {
       setError(err?.message || 'Failed to load lead details.');

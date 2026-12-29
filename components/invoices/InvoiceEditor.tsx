@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { clientsApi, projectsApi, invoicesApi, settingsApi } from '@/lib/api/client';
+import { projectsApi, invoicesApi } from '@/lib/api/client';
 import { Client, CompanySettings, Invoice, Project } from '@/lib/types';
 import {
   ArrowLeft,
@@ -160,22 +160,24 @@ export function InvoiceEditor({
   useEffect(() => {
     async function load() {
       try {
-        const [cOpts, pList, st] = await Promise.all([
-          clientsApi.options({ limit: 100 }),
-          projectsApi.list(),
-          settingsApi.get().catch(() => null),
-        ]);
-        const mappedClients = cOpts.items.map(
+        const boot = await invoicesApi.editorBootstrap(
+          isEdit && invoiceId ? invoiceId : undefined
+        );
+        const mappedClients = boot.clients.items.map(
           (o) => ({ id: o.id, name: o.label } as Client)
         );
+        const st = boot.company_settings;
         setClients(mappedClients);
-        setProjects(pList);
+        setProjects(boot.projects);
         if (st) setCompanySettings(st);
         const settingsGst = !!st?.gst_enabled;
         const defaultRate = settingsGst ? Number(st?.default_tax_rate ?? 0) : 0;
 
         if (isEdit && invoiceId) {
-          const inv = await invoicesApi.get(invoiceId);
+          const inv = boot.invoice;
+          if (!inv) {
+            throw new Error('Invoice not found');
+          }
           const lockedStatus = ['paid', 'cancelled', 'void'].includes(inv.status);
           if (lockedStatus) {
             toast.error(

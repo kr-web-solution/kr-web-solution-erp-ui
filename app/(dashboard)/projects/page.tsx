@@ -110,8 +110,13 @@ export default function ProjectsPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await projectsApi.list();
-      setProjects(data);
+      const data = await projectsApi.list({ include_client_options: true });
+      setProjects(data.items);
+      if (data.client_options?.items?.length) {
+        setClients(
+          data.client_options.items.map((o) => ({ id: o.id, name: o.label } as Client))
+        );
+      }
     } catch (err: any) {
       setError(err?.message || 'Failed to load projects.');
     } finally {
@@ -121,14 +126,6 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     fetchProjects();
-  }, []);
-
-  useEffect(() => {
-    // Preload clients for filters
-    clientsApi
-      .options({ limit: 100 })
-      .then((res) => setClients(res.items.map((o) => ({ id: o.id, name: o.label } as Client))))
-      .catch(() => {});
   }, []);
 
   const openNewProjectModal = async () => {

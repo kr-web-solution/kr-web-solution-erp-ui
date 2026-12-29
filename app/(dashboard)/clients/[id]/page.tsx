@@ -4,7 +4,7 @@ import React, { useEffect, useState, use, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { clientsApi, projectsApi, invoicesApi, notesApi } from '@/lib/api/client';
+import { clientsApi, invoicesApi, notesApi } from '@/lib/api/client';
 import { Client, Project, Invoice, Note, ClientFormValues, emptyClientForm } from '@/lib/types';
 import { isPrivileged } from '@/lib/roles';
 import {
@@ -89,26 +89,11 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
     setIsLoading(true);
     setError(null);
     try {
-      const [cData, pList, iRes, nList] = await Promise.all([
-        clientsApi.get(clientId),
-        projectsApi.list(),
-        user?.role !== 'worker'
-          ? invoicesApi.list({ client_id: clientId, page_size: 100 })
-          : Promise.resolve({ items: [] as Invoice[] }),
-        notesApi.list('client', clientId),
-      ]);
-
-      setClient(cData);
-      setProjects(
-        pList.filter(
-          (p) =>
-            p.client_id === clientId ||
-            (p.client_ids || []).includes(clientId) ||
-            (p.clients || []).some((c) => c.id === clientId)
-        )
-      );
-      setInvoices(iRes.items);
-      setNotes(nList);
+      const screen = await clientsApi.getScreen(clientId);
+      setClient(screen.client);
+      setProjects(screen.projects);
+      setInvoices(screen.invoices);
+      setNotes(screen.notes);
     } catch (err: any) {
       setError(err?.message || 'Failed to load client details.');
     } finally {

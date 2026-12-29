@@ -45,9 +45,9 @@ export function TableSkeleton({
       role="status"
       aria-label="Loading"
       aria-live="polite"
-      className={cn('overflow-hidden rounded-2xl border border-[#E6E8EE] bg-white', className)}
+      className={cn('overflow-hidden rounded-2xl border border-border bg-surface', className)}
     >
-      <div className="hidden border-b border-[#E6E8EE] bg-[#F6F7F9]/80 px-4 py-3 md:grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      <div className="hidden border-b border-border bg-bg/80 px-4 py-3 md:grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {Array.from({ length: cols }).map((_, i) => (
           <Skeleton key={i} className="h-3 w-16" />
         ))}
@@ -59,7 +59,7 @@ export function TableSkeleton({
           ))}
         </tbody>
       </table>
-      <div className="divide-y divide-[#E6E8EE] md:hidden">
+      <div className="divide-y divide-border md:hidden">
         {Array.from({ length: Math.min(rows, 4) }).map((_, i) => (
           <div key={i} className="space-y-2 p-4">
             <Skeleton className="h-4 w-2/3" />
@@ -75,14 +75,14 @@ export function TableSkeleton({
 
 export function CardSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('space-y-3 rounded-2xl border border-[#E6E8EE] bg-white p-5', className)}>
+    <div className={cn('space-y-3 rounded-2xl border border-border bg-surface p-5', className)}>
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-28" />
         <Skeleton className="h-6 w-16 rounded-full" />
       </div>
       <Skeleton className="h-5 w-44" />
       <Skeleton className="h-3 w-full" />
-      <div className="flex justify-between border-t border-[#E6E8EE] pt-3">
+      <div className="flex justify-between border-t border-border pt-3">
         <Skeleton className="h-3 w-20" />
         <Skeleton className="h-3 w-24" />
       </div>
@@ -113,7 +113,7 @@ export function CardGridSkeleton({
 
 export function KpiSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-2xl border border-[#E6E8EE] bg-white p-4', className)}>
+    <div className={cn('rounded-2xl border border-border bg-surface p-4', className)}>
       <Skeleton className="h-3 w-20" />
       <Skeleton className="mt-2 h-7 w-28" />
       <Skeleton className="mt-3 h-3 w-16" />
@@ -147,7 +147,7 @@ export function PanelSkeleton({ className }: { className?: string }) {
     <div
       role="status"
       aria-label="Loading"
-      className={cn('space-y-4 rounded-2xl border border-[#E6E8EE] bg-white p-5', className)}
+      className={cn('space-y-4 rounded-2xl border border-border bg-surface p-5', className)}
     >
       <div className="flex items-center justify-between">
         <Skeleton className="h-5 w-40" />
@@ -228,7 +228,7 @@ export function FormPageSkeleton({ className }: { className?: string }) {
         <Skeleton className="h-7 w-48" />
         <Skeleton className="h-4 w-72 max-w-full" />
       </div>
-      <div className="space-y-5 rounded-2xl border border-[#E6E8EE] bg-white p-6">
+      <div className="space-y-5 rounded-2xl border border-border bg-surface p-6">
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="space-y-2">
             <Skeleton className="h-3 w-24" />
@@ -270,8 +270,8 @@ export function InvoiceDetailSkeleton({ className }: { className?: string }) {
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
         <div className="xl:col-span-8">
-          <div className="overflow-hidden rounded-2xl border border-[#E6E8EE] bg-[#F3F4F7]">
-            <div className="flex flex-col gap-3 border-b border-[#E6E8EE] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="overflow-hidden rounded-2xl border border-border bg-bg">
+            <div className="flex flex-col gap-3 border-b border-border bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
                 <Skeleton className="h-9 w-44 rounded-lg" />
                 <Skeleton className="h-6 w-36 rounded-full" />
@@ -282,7 +282,7 @@ export function InvoiceDetailSkeleton({ className }: { className?: string }) {
               </div>
             </div>
             <div className="flex justify-center p-6">
-              <div className="w-full max-w-[560px] space-y-5 rounded-sm bg-white p-8 shadow-sm ring-1 ring-black/5">
+              <div className="w-full max-w-[560px] space-y-5 rounded-sm border border-border bg-surface p-8 shadow-sm">
                 <div className="flex justify-between gap-6">
                   <div className="space-y-2">
                     <div className="flex items-start gap-3">

@@ -2,18 +2,18 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { User } from '../types';
+import { SessionUser } from '../types';
 import { authApi } from '../api/client';
 
 interface AuthContextType {
-  user: User | null;
+  user: SessionUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (credentials: { email: string; password: string }) => Promise<User>;
-  loginWithGoogle: (idToken: string) => Promise<User>;
-  loginWithMicrosoft: (idToken: string) => Promise<User>;
+  login: (credentials: { email: string; password: string }) => Promise<SessionUser>;
+  loginWithGoogle: (idToken: string) => Promise<SessionUser>;
+  loginWithMicrosoft: (idToken: string) => Promise<SessionUser>;
   logout: () => Promise<void>;
-  refreshUser: () => Promise<User | null>;
+  refreshUser: () => Promise<SessionUser | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -25,21 +25,29 @@ function homeFor(role: string) {
   return role === 'worker' ? '/staff/me' : '/dashboard';
 }
 
-function postAuthDestination(user: User) {
+function postAuthDestination(user: SessionUser) {
   if (!user.profile_completed) {
     return ONBOARDING_ROUTE;
   }
   return homeFor(user.role);
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+export function AuthProvider({
+  children,
+  initialUser = null,
+}: {
+  children: React.ReactNode;
+  /** SSR-hydrated session — skips the immediate duplicate GET /auth/me on mount. */
+  initialUser?: SessionUser | null;
+}) {
+  const [user, setUser] = useState<SessionUser | null>(initialUser);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialUser);
   const router = useRouter();
   const pathname = usePathname();
   const navigatingRef = useRef(false);
+  const hydratedRef = useRef(!!initialUser);
 
-  const refreshUser = useCallback(async (): Promise<User | null> => {
+  const refreshUser = useCallback(async (): Promise<SessionUser | null> => {
     try {
       const currentUser = await authApi.me();
       setUser(currentUser);
@@ -53,6 +61,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (hydratedRef.current) {
+      hydratedRef.current = false;
+      setIsLoading(false);
+      return;
+    }
     refreshUser();
   }, [refreshUser]);
 
@@ -97,7 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, isLoading, pathname, router]);
 
-  const finishLogin = (loggedIn: User) => {
+  const finishLogin = (loggedIn: SessionUser) => {
     setUser(loggedIn);
     navigatingRef.current = true;
     const dest = postAuthDestination(loggedIn);
@@ -107,17 +120,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return loggedIn;
   };
 
-  const login = async (credentials: { email: string; password: string }): Promise<User> => {
+  const login = async (credentials: { email: string; password: string }): Promise<SessionUser> => {
     const res = await authApi.login(credentials);
     return finishLogin(res.user);
   };
 
-  const loginWithGoogle = async (idToken: string): Promise<User> => {
+  const loginWithGoogle = async (idToken: string): Promise<SessionUser> => {
     const res = await authApi.loginWithGoogle(idToken);
     return finishLogin(res.user);
   };
 
-  const loginWithMicrosoft = async (idToken: string): Promise<User> => {
+  const loginWithMicrosoft = async (idToken: string): Promise<SessionUser> => {
     const res = await authApi.loginWithMicrosoft(idToken);
     return finishLogin(res.user);
   };

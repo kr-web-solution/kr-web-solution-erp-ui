@@ -210,32 +210,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
     setIsLoading(true);
     setError(null);
     try {
-      const proj = await projectsApi.get(projectId);
-      setProject(proj);
-      if (user?.role !== 'worker') {
-        projectsApi.money(projectId).then(setMoney).catch(() => setMoney(null));
-      }
-
-      try {
-        if (proj.engagement_id) {
-          const detail = await engagementsApi.get(proj.engagement_id);
-          setLinkedEngagement(detail);
-        } else {
-          const engs = await engagementsApi.list({ project_id: projectId, include_lost: true });
-          setLinkedEngagement(engs[0] || null);
-        }
-      } catch {
-        setLinkedEngagement(null);
-      }
-
-      // Fetch linked invoices if not worker
-      if (user?.role !== 'worker') {
-        const invRes = await invoicesApi.list({
-          project_id: projectId,
-          page_size: 100,
-        });
-        setInvoices(invRes.items);
-      }
+      const screen = await projectsApi.getScreen(projectId);
+      setProject(screen.project);
+      setMoney(screen.money ?? null);
+      setLinkedEngagement(screen.engagement ?? null);
+      setInvoices(screen.invoices ?? []);
     } catch (err: any) {
       setError(err?.message || 'Failed to load project details.');
     } finally {

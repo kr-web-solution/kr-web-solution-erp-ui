@@ -89,26 +89,17 @@ export default function WorkerHomePage() {
 
   const load = useCallback(async () => {
     try {
-      const [h, documents, leave] = await Promise.all([
-        staffApi.home(),
-        staffApi.listDocuments(),
-        staffApi.listLeave('mine'),
-      ]);
+      const h = await staffApi.home();
       setHome(h);
-      setDocs(documents);
-      setMyLeave(leave);
+      setDocs(h.documents ?? []);
+      setMyLeave(h.my_leave ?? []);
+      setInbox(h.inbox ?? null);
       setProfileForm({
         phone: h.profile.phone || '',
         address: h.profile.address || '',
         bank_account: h.profile.bank_account || '',
         bank_ifsc: h.profile.bank_ifsc || '',
       });
-      try {
-        const box = await staffApi.inbox();
-        setInbox(box);
-      } catch {
-        setInbox(null);
-      }
     } catch (err: any) {
       toast.error(err?.message || 'Failed to load My work');
     } finally {

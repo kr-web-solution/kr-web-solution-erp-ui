@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Providers } from '@/components/shared/Providers';
+import { fetchSessionUser } from '@/lib/api/server';
 import { Toaster } from 'sonner';
 import './globals.css';
 
@@ -64,11 +65,12 @@ const themeInitScript = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const initialUser = await fetchSessionUser();
   return (
     <html
       lang="en"
@@ -79,7 +81,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="antialiased font-sans bg-bg text-text selection:bg-brand-red-tint selection:text-brand-red-500">
-        <Providers>
+        <Providers initialUser={initialUser}>
           {children}
           <Toaster
             position="top-right"

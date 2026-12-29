@@ -99,9 +99,9 @@ export function NotificationsMenu({
     if (!enabled) return;
     setLoading(true);
     try {
-      const sum = await dashboardApi.getSummary();
-      setActions(sum.needs_action_invoices || []);
-      setFailedEmailCount(sum.failed_email_invoices_count || 0);
+      const badges = await dashboardApi.getBadges();
+      setActions(badges.pending_late_fees || []);
+      setFailedEmailCount(badges.failed_email_invoices_count || 0);
     } catch {
       /* keep last known */
     } finally {

@@ -29,6 +29,38 @@ export interface LeadPartyBrief {
   status: string;
 }
 
+/** Lean shell/session identity from GET /auth/me (no internal ids). */
+export interface SessionUser {
+  email: string;
+  full_name: string;
+  role: UserRole;
+  party_type: PartyType;
+  is_active: boolean;
+  profile_completed?: boolean;
+  missing_profile_fields?: string[];
+  phone?: string | null;
+  designation?: string | null;
+  department?: string | null;
+}
+
+/** Richer self-profile from GET /auth/me/profile. */
+export interface SessionProfile {
+  email: string;
+  full_name: string;
+  role: UserRole;
+  role_name?: string | null;
+  party_type: PartyType;
+  is_active: boolean;
+  phone?: string | null;
+  designation?: string | null;
+  department?: string | null;
+  password_set?: boolean;
+  profile_completed?: boolean;
+  missing_profile_fields?: string[];
+  created_at?: string | null;
+}
+
+/** Directory / admin user row (GET /users, project workers, etc.). */
 export interface User {
   id: string;
   email: string;
@@ -622,6 +654,13 @@ export interface RevenueMonthPoint {
   year_month: string;
   billed_paise: number;
   collected_paise: number;
+  spend_paise?: number;
+}
+
+export interface DashboardBadges {
+  pending_late_fee_count: number;
+  failed_email_invoices_count: number;
+  pending_late_fees: LateFeeAction[];
 }
 
 export interface DashboardSummary {
@@ -637,6 +676,7 @@ export interface DashboardSummary {
   period_label?: string;
   billed_paise?: number;
   collected_paise?: number;
+  spend_paise?: number;
 }
 
 export type EngagementKind = 'project' | 'amc_only';
@@ -911,6 +951,17 @@ export interface StaffHome {
   open_expenses: ExpenseClaim[];
   latest_announcement?: Announcement | null;
   latest_payslip?: Payslip | null;
+  documents?: StaffDocument[];
+  my_leave?: LeaveRequest[];
+  inbox?: StaffInbox | null;
+}
+
+export interface StaffAdminHome {
+  directory: StaffProfile[];
+  holidays: CompanyHoliday[];
+  announcements: Announcement[];
+  leave_calendar: LeaveRequest[];
+  inbox?: StaffInbox | null;
 }
 
 export interface StaffInbox {
