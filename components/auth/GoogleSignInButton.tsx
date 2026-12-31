@@ -26,6 +26,7 @@ type GoogleAccountsId = {
       width?: number;
     }
   ) => void;
+  prompt?: () => void;
 };
 
 declare global {
@@ -70,7 +71,11 @@ function GoogleMark() {
 
 export function GoogleSignInButton({ clientId, onCredential, onError, disabled }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [scriptReady, setScriptReady] = useState(false);
+  const [scriptReady, setScriptReady] = useState(
+    () => typeof window !== 'undefined' && Boolean(window.google?.accounts?.id)
+  );
+  const [buttonRendered, setButtonRendered] = useState(false);
+  const [scriptFailed, setScriptFailed] = useState(false);
   const callbackRef = useRef(onCredential);
   const errorRef = useRef(onError);
 
@@ -79,8 +84,31 @@ export function GoogleSignInButton({ clientId, onCredential, onError, disabled }
     errorRef.current = onError;
   }, [onCredential, onError]);
 
+  // Handle cached script / SPA remount where onLoad may not fire again
   useEffect(() => {
-    if (!scriptReady || !clientId || !hostRef.current || disabled) return;
+    if (scriptReady) return;
+    if (typeof window === 'undefined') return;
+    if (window.google?.accounts?.id) {
+      setScriptReady(true);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (window.google?.accounts?.id) {
+        setScriptReady(true);
+        window.clearInterval(timer);
+      }
+    }, 150);
+    const stop = window.setTimeout(() => {
+      window.clearInterval(timer);
+    }, 6000);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(stop);
+    };
+  }, [scriptReady]);
+
+  useEffect(() => {
+    if (!scriptReady || !clientId || !hostRef.current) return;
     if (!window.google?.accounts?.id) return;
 
     const el = hostRef.current;
@@ -110,7 +138,7 @@ export function GoogleSignInButton({ clientId, onCredential, onError, disabled }
       });
 
       const parent = el.parentElement;
-      const width = Math.max(parent?.offsetWidth || el.offsetWidth || 384, 240);
+      const width = Math.max(Math.min(parent?.offsetWidth || el.offsetWidth || 356, 400), 240);
       window.google.accounts.id.renderButton(el, {
         type: 'standard',
         theme: 'outline',
@@ -120,10 +148,33 @@ export function GoogleSignInButton({ clientId, onCredential, onError, disabled }
         logo_alignment: 'left',
         width,
       });
+      setButtonRendered(true);
     } catch {
+      setButtonRendered(false);
       errorRef.current?.('Could not initialize Google sign-in.');
     }
-  }, [scriptReady, clientId, disabled]);
+  }, [scriptReady, clientId]);
+
+  const handleFallbackClick = () => {
+    if (disabled) return;
+    if (scriptFailed) {
+      errorRef.current?.(
+        'Failed to load Google sign-in. Disable ad/tracker blockers for this page or sign in with email.'
+      );
+      return;
+    }
+    if (window.google?.accounts?.id?.prompt) {
+      try {
+        window.google.accounts.id.prompt();
+        return;
+      } catch {
+        // Fall through to helpful error
+      }
+    }
+    errorRef.current?.(
+      'Google sign-in is still loading or blocked by your browser. Please wait a moment or try email sign-in.'
+    );
+  };
 
   if (!clientId) return null;
 
@@ -132,27 +183,47 @@ export function GoogleSignInButton({ clientId, onCredential, onError, disabled }
       <Script
         src="https://accounts.google.com/gsi/client"
         strategy="afterInteractive"
-        onLoad={() => setScriptReady(true)}
-        onError={() => errorRef.current?.('Failed to load Google sign-in.')}
+        onReady={() => {
+          setScriptFailed(false);
+          if (window.google?.accounts?.id) {
+            setScriptReady(true);
+          }
+        }}
+        onLoad={() => {
+          setScriptFailed(false);
+          setScriptReady(true);
+        }}
+        onError={() => {
+          setScriptFailed(true);
+          errorRef.current?.(
+            'Failed to load Google sign-in. Check your connection or browser blocker.'
+          );
+        }}
       />
       <div
-        className={`relative h-11 w-full overflow-hidden rounded-[10px] ${
-          disabled ? 'pointer-events-none opacity-60' : ''
+        className={`group relative h-11 w-full overflow-hidden rounded-[10px] ${
+          disabled ? 'pointer-events-none opacity-60' : 'cursor-pointer'
         }`}
       >
-        {/* Visual twin matched to Microsoft button */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-0 flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#E6E8EE] bg-white text-sm font-semibold text-[#0F172A]"
+        {/* Visual twin matched to Microsoft button; acts as clickable fallback if GIS iframe isn't ready */}
+        <button
+          type="button"
+          onClick={handleFallbackClick}
+          disabled={disabled}
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-[#E6E8EE] bg-white text-sm font-semibold text-[#0F172A] transition-colors group-hover:bg-[#F6F7F9]"
+          aria-label="Continue with Google"
         >
           <GoogleMark />
           Continue with Google
-        </div>
-        {/* Real GIS control on top — invisible, still clickable */}
+        </button>
+
+        {/* Real GIS button on top — near-transparent so clicks hit Google's iframe directly */}
         <div
           ref={hostRef}
-          className="absolute inset-0 z-10 opacity-0 [&>div]:!h-full [&>div]:!w-full [&>div]:!max-w-none [&_iframe]:!h-full [&_iframe]:!min-h-11 [&_iframe]:!w-full"
-          aria-label="Continue with Google"
+          className={`absolute inset-0 z-10 flex items-center justify-center opacity-[0.001] [&>div]:!h-full [&>div]:!w-full [&>div]:!max-w-none [&_iframe]:!h-full [&_iframe]:!min-h-11 [&_iframe]:!w-full ${
+            buttonRendered && !disabled ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
+          }`}
+          aria-hidden
         />
       </div>
     </>
